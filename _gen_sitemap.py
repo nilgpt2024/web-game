@@ -35,6 +35,16 @@ def mt(path):
     return datetime.date.fromtimestamp(os.path.getmtime(os.path.join(root, path))).isoformat()
 
 
+def is_noindex(path):
+    """页面带 <meta name="robots" content="noindex"> 时不得进 sitemap（GSC 会报 noindex 冲突）。"""
+    try:
+        with open(os.path.join(root, path), encoding="utf-8", errors="ignore") as f:
+            head = f.read(30000)
+    except OSError:
+        return False
+    return re.search(r'<meta[^>]+name=["\']robots["\'][^>]*content=["\'][^"\']*noindex', head, re.I) is not None
+
+
 # (slug, 源文件, 优先级, 频率)
 static_pages = [
     ("", "index.html", 1.0, "daily"),
@@ -59,7 +69,11 @@ static_pages = [
 L = ['<?xml version="1.0" encoding="UTF-8"?>',
      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 
+noindex_skipped = []
 for slug, src, pri, freq in static_pages:
+    if is_noindex(src):
+        noindex_skipped.append(src)
+        continue
     loc = BASE + "/" + slug if slug else BASE + "/"
     lastmod = mt(src) if os.path.exists(os.path.join(root, src)) else "2026-11-13"
     L.append('  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>%s</changefreq><priority>%s</priority></url>'
@@ -79,6 +93,9 @@ missing_set = set(missing)
 for pth in paths:
     if pth in missing_set:
         continue
+    if is_noindex(pth):
+        noindex_skipped.append(pth)
+        continue
     rel = pth.replace("/", os.sep)
     L.append('  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>'
              % (norm(pth), mt(rel)))
@@ -88,6 +105,8 @@ out = "\n".join(L) + "\n"
 print("sitemap URL 总数:", out.count("<url>"))
 if missing_set:
     print("已跳过缺失路径:", sorted(missing_set))
+if noindex_skipped:
+    print("已跳过 noindex 页面(%d):" % len(noindex_skipped), sorted(noindex_skipped)[:20])
 if "--apply" in sys.argv and not bad:
     open(os.path.join(root, "sitemap.xml"), "w", encoding="utf-8").write(out)
     print("已写入 sitemap.xml")

@@ -1,5 +1,8 @@
 # suipce.com — portal robots
-# suipce.com 是门户（tools + game 双入口），游戏内容全部位于 game.suipce.com
+# suipce.com 是三站门户口岸：
+#   game.suipce.com     游戏站（508 款浏览器游戏）
+#   tools.suipce.com    在线工具站（60+ 工具）
+#   codefilm.suipce.com 代码生成影像站（CodeFilm）
 
 User-agent: *
 Allow: /
@@ -7,5 +10,7 @@ Disallow: /portal/
 # Cloudflare 邮件保护脚本路径，非页面内容
 Disallow: /cdn-cgi/
 
-# 游戏站 sitemap（门户自身仅一页，不单独提供 sitemap）
+# 三个子站各自的 sitemap（门户自身仅一页，不单独提供 sitemap）
 Sitemap: https://game.suipce.com/sitemap.xml
+Sitemap: https://tools.suipce.com/sitemap.xml
+Sitemap: https://codefilm.suipce.com/sitemap.xml

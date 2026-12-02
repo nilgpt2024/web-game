@@ -1,5 +1,5 @@
 // Cloudflare Pages catch-all —— 按主机名分发。
-// 域名架构：game.suipce.com = 游戏正典，suipce.com = 门户（tools + game 双入口），tools.suipce.com 独立项目。
+// 域名架构：game.suipce.com = 游戏正典，suipce.com = 门户（game + tools + codefilm 三站入口），tools.suipce.com 独立项目。
 //
 // 为什么用 Function 而不是 _redirects 的 host 规则：
 // Pages 的 _redirects 只按 path 匹配，source 里写绝对 host（如 https://suipce.com/）不会生效，

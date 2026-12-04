@@ -10,3 +10,41 @@
 # --- 历史路径合并 ---
 /ai-games.html  /  301
 /ai-games  /  301
+
+# --- 2026-12-05 删除经典简单游戏（301 到分类页） ---
+/games/Puzzle/2048  /puzzle-games  301
+/games/Puzzle/Klotski  /puzzle-games  301
+/games/Puzzle/Minesweeper  /puzzle-games  301
+/games/Puzzle/Sudoku  /puzzle-games  301
+/games/Puzzle/Wordle  /puzzle-games  301
+/games/Puzzle/memory  /puzzle-games  301
+/games/Puzzle/memory-cards  /puzzle-games  301
+/games/Puzzle/Memory-Match  /puzzle-games  301
+/games/Puzzle/Sliding-Puzzle-Game  /puzzle-games  301
+/games/Puzzle/Alphabet  /puzzle-games  301
+/games/Action/Breakout  /action-games  301
+/games/Action/Flappy-Bird  /action-games  301
+/games/Action/Ping-Pong  /action-games  301
+/games/Action/Shape-Clicker  /action-games  301
+/games/Action/Reaction-Test  /action-games  301
+/games/Action/aim-trainer  /action-games  301
+/games/Action/doodle-jump  /action-games  301
+/games/Arcade/Snake  /arcade-games  301
+/games/Arcade/Tetris  /arcade-games  301
+/games/Arcade/Pong  /arcade-games  301
+/games/Arcade/pong-lite  /arcade-games  301
+/games/Arcade/curve-snake  /arcade-games  301
+/games/Arcade/flappy  /arcade-games  301
+/games/Arcade/Doodle-Jump-Game  /arcade-games  301
+/games/Board/Tic-Tac-Toe  /board-games  301
+/games/Casual/ultimatetictactoe  /casual-games  301
+/games/Board/Rock-Paper-Scissors  /board-games  301
+/games/Board/snake-and-ladder  /board-games  301
+/games/Memory/Color-Match  /memory-games  301
+/games/Memory/Match-Pairs  /memory-games  301
+/games/Memory/Memory-Card  /memory-games  301
+/games/Memory/Simon-Says  /memory-games  301
+/games/Casual/Quiz  /casual-games  301
+/games/Casual/reaction-time  /casual-games  301
+/games/Typing/Hangman  /typing-games  301
+/games/Typing/Word-Rain  /typing-games  301

@@ -26,11 +26,16 @@ export async function onRequest(context) {
     if (path === "/robots.txt") {
       return env.ASSETS.fetch(new Request(new URL("/portal/robots.txt", url), request));
     }
+    // 门户自己的 sitemap：主域只有 1 个页面，不能 301 到游戏域
+    // （否则等于向 Google 宣称 suipce.com 有 644 个页面，全部落在别的域上）
+    if (path === "/sitemap.xml") {
+      return env.ASSETS.fetch(new Request(new URL("/portal/sitemap.xml", url), request));
+    }
     // 门户副本不外露，收敛到根
     if (path === "/portal" || path === "/portal/" || path === "/portal/index.html") {
       return Response.redirect("https://suipce.com/", 301);
     }
-    // 其余旧路径（旧游戏页、旧 sitemap、旧 blog）301 到游戏域，保留权重
+    // 其余旧路径（旧游戏页、旧 blog）301 到游戏域，保留权重
     return Response.redirect(
       new URL(path + url.search, `https://${GAME_HOST}`).toString(),
       301

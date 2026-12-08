@@ -57,8 +57,6 @@ static_pages = [
     ("action-games", "action-games.html", 0.9, "daily"),
     ("puzzle-games", "puzzle-games.html", 0.9, "daily"),
     ("board-games", "board-games.html", 0.9, "daily"),
-    ("memory-games", "memory-games.html", 0.9, "daily"),
-    ("typing-games", "typing-games.html", 0.9, "daily"),
     ("casual-games", "casual-games.html", 0.9, "daily"),
     ("about", "about.html", 0.9, "daily"),
     ("contact", "contact.html", 0.9, "daily"),
@@ -89,12 +87,26 @@ for bf in sorted(glob.glob(os.path.join(root, "blog", "*.html"))):
     L.append('  <url><loc>%s/blog/%s</loc><lastmod>%s</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>'
              % (BASE, name[:-5], mt(os.path.join("blog", name))))
 
+# 已下线游戏（functions/[[path]].js 的 GONE 表）线上是 301，不能进 sitemap
+gone = set()
+_fn = os.path.join(root, "functions", "[[path]].js")
+if os.path.exists(_fn):
+    _txt = open(_fn, encoding="utf-8").read()
+    for _m in re.finditer(r'"(\/(?:games|blog)\/[^"]+)"\s*:\s*"/[^"]*"', _txt):
+        gone.add(_m.group(1).rstrip("/"))
+gone_skipped = []
+
 missing_set = set(missing)
 for pth in paths:
     if pth in missing_set:
         continue
     if is_noindex(pth):
         noindex_skipped.append(pth)
+        continue
+    _u = "/" + pth.replace("/index.html", "").rstrip("/")
+    _m3 = re.match(r"^(/games/[^/]+/[^/]+)", _u)
+    if _u in gone or (_m3 and _m3.group(1) in gone):
+        gone_skipped.append(pth)
         continue
     rel = pth.replace("/", os.sep)
     L.append('  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>'
@@ -107,6 +119,8 @@ if missing_set:
     print("已跳过缺失路径:", sorted(missing_set))
 if noindex_skipped:
     print("已跳过 noindex 页面(%d):" % len(noindex_skipped), sorted(noindex_skipped)[:20])
+if gone_skipped:
+    print("已跳过 301 下线页面(%d):" % len(gone_skipped), sorted(gone_skipped)[:20])
 if "--apply" in sys.argv and not bad:
     open(os.path.join(root, "sitemap.xml"), "w", encoding="utf-8").write(out)
     print("已写入 sitemap.xml")

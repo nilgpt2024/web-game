@@ -51,6 +51,7 @@ static_pages = [
     ("astra-games", "astra-games.html", 0.9, "daily"),
     ("best-ai-browser-games", "best-ai-browser-games.html", 0.9, "daily"),
     ("ai-games-that-feel-like-real-games", "ai-games-that-feel-like-real-games.html", 0.9, "weekly"),
+    ("html5-games-like-console-games", "html5-games-like-console-games.html", 0.9, "weekly"),
     ("free-ai-games-online", "free-ai-games-online.html", 0.9, "daily"),
     ("ai-opponent-games", "ai-opponent-games.html", 0.9, "daily"),
     ("vibe-coded-games", "vibe-coded-games.html", 0.9, "daily"),

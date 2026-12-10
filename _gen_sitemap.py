@@ -55,6 +55,7 @@ static_pages = [
     ("free-ai-games-online", "free-ai-games-online.html", 0.9, "daily"),
     ("ai-opponent-games", "ai-opponent-games.html", 0.9, "daily"),
     ("vibe-coded-games", "vibe-coded-games.html", 0.9, "daily"),
+    ("make-an-ai-game-in-30-minutes", "make-an-ai-game-in-30-minutes.html", 0.9, "weekly"),
     ("arcade-games", "arcade-games.html", 0.9, "daily"),
     ("action-games", "action-games.html", 0.9, "daily"),
     ("puzzle-games", "puzzle-games.html", 0.9, "daily"),

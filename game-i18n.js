@@ -258,7 +258,6 @@ const GAME_TRANSLATIONS = {
                 playAgain: '再玩一次',
                 mainMenu: '主菜单'
             },
-            'Tower-Blocks': {
                 title: 'Tower Blocks Game',
                 floors: '楼层',
                 highScore: '最高: ',
@@ -269,7 +268,6 @@ const GAME_TRANSLATIONS = {
                 builtFloorsSuffix: ' 层高楼',
                 encouragement: '继续努力，挑战更高！',
                 playAgain: '再玩一次',
-                logoTitle: 'Tower Blocks',
                 subtitle: '堆叠方块，建造最高的塔！',
                 quickTips: '快速提示',
                 tip1: '完美对齐可获得奖励',
@@ -672,7 +670,6 @@ const GAME_TRANSLATIONS = {
                 playAgain: 'PLAY AGAIN',
                 mainMenu: 'MAIN MENU'
             },
-            'Tower-Blocks': {
                 title: 'Tower Blocks Game',
                 floors: 'Floors',
                 highScore: 'Best: ',
@@ -683,7 +680,6 @@ const GAME_TRANSLATIONS = {
                 builtFloorsSuffix: ' floors!',
                 encouragement: 'Keep trying, go higher!',
                 playAgain: 'Play Again',
-                logoTitle: 'Tower Blocks',
                 subtitle: 'Stack blocks, build the highest tower!',
                 quickTips: 'Quick Tips',
                 tip1: 'Perfect alignment earns bonus points',

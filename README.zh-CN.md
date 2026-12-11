@@ -100,7 +100,6 @@
     ├── Action/         # 动作反应 (11款)
     │   ├── Archery/
     │   ├── Breakout/
-    │   ├── Crossy-Road/
     │   ├── Emoji-Catcher/
     │   ├── Flappy-Bird/
     │   ├── Fruit-Slicer/
@@ -117,7 +116,6 @@
     │   ├── Snake/
     │   ├── Space-Invaders/
     │   ├── Tetris/
-    │   └── Tower-Blocks/
     ├── Board/          # 棋牌策略 (3款)
     │   ├── Gomoku/
     │   ├── Rock-Paper-Scissors/
@@ -187,7 +185,6 @@ npx http-server -p 8000
 
 - **Archery** - 射箭竞技
 - **Breakout** - 打砖块游戏
-- **Crossy Road** - 过马路挑战
 - **Emoji Catcher** - 表情符号捕捉
 - **Flappy Bird** - 飞翔的小鸟
 - **Fruit Slicer** - 水果切切乐
@@ -208,7 +205,6 @@ npx http-server -p 8000
 - **Snake** - 贪吃蛇
 - **Space Invaders** - 太空入侵者
 - **Tetris** - 俄罗斯方块
-- **Tower Blocks** - 叠叠乐
 
 ### ♟️ Board（棋牌策略）- 3款
 

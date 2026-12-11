@@ -114,6 +114,8 @@ const GONE = {
   "/games/Casual/Rhythm-Game": "/casual-games",
   "/games/Casual/Coloring-Book": "/casual-games",
   "/games/Casual/Whac-A-Mole-HTML": "/casual-games",
+  "/games/Action/Crossy-Road": "/action-games",
+  "/games/Arcade/Tower-Blocks": "/arcade-games",
 };
 
 // 整页下线

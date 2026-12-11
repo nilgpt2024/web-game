@@ -158,7 +158,6 @@ Then visit: `http://localhost:8000`
 
 - **Archery** - Archery competition
 - **Breakout** - Break bricks game
-- **Crossy Road** - Road crossing challenge
 - **Emoji Catcher** - Catch emojis
 - **Flappy Bird** - Flying bird
 - **Fruit Slicer** - Fruit ninja
@@ -178,7 +177,6 @@ Then visit: `http://localhost:8000`
 - **Snake** - Snake game
 - **Space Invaders** - Space invaders
 - **Tetris** - Tetris
-- **Tower Blocks** - Tower blocks
 
 ### ♟️ Board (3 Games)
 > Strategy and rule-based games

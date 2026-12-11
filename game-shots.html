@@ -99,10 +99,10 @@ button{font:inherit;color:inherit}
 .dot.on{background:var(--accent);height:14px;border-radius:6px}
 
 /* bottom hint */
-.hint{position:absolute;left:50%;bottom:calc(12px + var(--safe-bottom));transform:translateX(-50%);z-index:15;
+.hint{position:absolute;left:50%;top:calc(62px + var(--safe-top));transform:translateX(-50%);z-index:15;
   display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;font-weight:600;pointer-events:none;
   animation:hintFloat 2.4s ease-in-out infinite}
-@keyframes hintFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
+@keyframes hintFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
 .hint svg{width:16px;height:16px}
 
 /* tilt panel */
@@ -188,15 +188,9 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   const nextBtn = document.getElementById('nextBtn');
   const hintText = document.getElementById('hintText');
   // 外链第三方站点 iframe 大概率被拒（黑屏），Shots 流内仅收录本地游戏；外链保留在主目录页
-  const feedList = list.filter(g => !/^https?:\/\//i.test(g.path));
-
-  const total = feedList.length;
-  countLabel.textContent = total + ' games';
-
-  if (total === 0) {
-    feed.innerHTML = '<div class="shot"><div class="shot-poster"><div class="poster-name">No games yet</div></div></div>';
-    return;
-  }
+  // 竖屏流：横屏游戏（manifest.land）与运行时探测出的横屏游戏都排除
+  let feedList = list.filter(g => !/^https?:\/\//i.test(g.path));
+  let total = 0;
 
   // 适配层清单（shots/manifest.json 由审计脚本生成）
   // pad=1 键盘游戏已加虚拟手柄；tilt=1 支持倾斜；entry=play 走真实构建入口
@@ -230,7 +224,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     Typing:'Typing', Adventure:'Adventure', Casual:'Casual' };
 
   // ---------- 2. card build (lazy: only active + neighbors) ----------
-  const cards = new Array(total).fill(null);
+  let cards = [];
   let current = -1;
   let tiltEnabled = false;
 
@@ -246,7 +240,6 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       '<span class="chip">'+esc(catLabel[g.category]||g.category)+'</span>',
       meta.pad ? '<span class="chip">Touch pad</span>' : '',
       meta.tilt ? '<span class="chip">Tilt</span>' : '',
-      meta.land ? '<span class="chip">Landscape</span>' : '',
       g.isNew ? '<span class="chip new">NEW</span>' : ''
     ].join('');
     const posterBg = 'background:radial-gradient(120% 120% at 30% 20%, hsl('+hue+' 45% 22%), hsl('+((hue+40)%360)+' 50% 10%))';
@@ -266,7 +259,6 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
         '<div class="shot-desc">'+esc(g.desc||'')+'</div>'+
         '<div class="shot-actions">'+
           '<button class="btn btn-primary" data-act="restart">↻ Replay</button>'+
-          '<button class="btn btn-ghost" data-act="rotate">⟳ Rotate</button>'+
           '<a class="btn btn-ghost" href="'+gameUrl(g.path)+'" target="_blank" rel="noopener">Full page ↗</a>'+
         '</div>'+
       '</div>';
@@ -287,7 +279,6 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     if (!frame) return;
     const act = btn.dataset.act;
     try{
-      if (act === 'rotate') frame.contentWindow.postMessage({ type:'rotate', source:'game-shots' }, '*');
       if (act === 'restart') frame.contentWindow.postMessage({ type:'start', source:'game-shots' }, '*'), frame.contentWindow.location.reload();
     }catch(err){}
   });
@@ -317,9 +308,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   function activate(i){
     if (i === current) return;
     current = i;
-    buildCard(i);
-    if (i-1 >= 0) buildCard(i-1);
-    if (i+1 < total) buildCard(i+1);
+    for (let k = i-1; k <= i+1; k++) if (k >= 0 && k < total) buildCard(k);
 
     cards.forEach(function(el, idx){
       if (!el) return;
@@ -334,6 +323,9 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
         } else {
           kickFrame(frame);
         }
+      } else if (idx === i + 1) {
+        // 预加载下一条，滑过去就能直接开玩
+        if (!frame.src || frame.src === 'about:blank') frame.src = playUrl(feedList[idx].path);
       } else {
         // keep neighbor preload light: blank out non-active frames to save CPU
         if (Math.abs(idx - i) > 1) frame.src = 'about:blank';
@@ -455,16 +447,65 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     if (d.source === 'shot-player' && d.type === 'nav'){
       goTo(current + (d.dir > 0 ? 1 : -1));
     }
+    // 适配层判定为横屏游戏 → 从竖屏流里剔除，并记住，下次不再出现
+    if (d.source === 'shot-player' && d.type === 'land'){
+      hintText.textContent = 'Skipped a landscape game — swipe on';
+      dropGame(d.key);
+      showChrome();
+    }
   });
 
-  // ---------- 6. init：先取适配清单，可玩性高的排前面 ----------
+  // ---------- 6. 横屏游戏剔除 ----------
+  function storedLand(){
+    try{ return JSON.parse(localStorage.getItem('shots:land') || '[]'); }catch(err){ return []; }
+  }
+  function rememberLand(dir){
+    try{
+      const a = storedLand();
+      if (a.indexOf(dir) === -1){ a.push(dir); localStorage.setItem('shots:land', JSON.stringify(a)); }
+    }catch(err){}
+  }
+  function dropGame(key){
+    const dir = String(key || '').replace(/^games\//, '');
+    let idx = feedList.findIndex(function(g){ return cleanDir(g.path) === dir; });
+    if (idx < 0) return;
+    rememberLand(dir);
+    // 只摘掉这一张卡（不整屏重建）：后面的卡整体前移一格，正在跑的邻居不受影响
+    if (cards[idx]) cards[idx].remove();
+    cards.splice(idx, 1);
+    feedList.splice(idx, 1);
+    total = feedList.length;
+    countLabel.textContent = total + ' games';
+    cards.forEach(function(el, k){ if (el) el.dataset.index = k; });
+    if (!total) return;
+    current = -1;
+    const target = Math.min(idx, total - 1);
+    feed.scrollTop = target * feed.clientHeight;
+    activate(target);
+  }
+
+  // ---------- 7. init：先取适配清单，剔除横屏，可玩性高的排前面 ----------
   function boot(){
+    try{
+      const stored = new Set(storedLand());
+      feedList = feedList.filter(function(g){
+        const m = metaOf(g.path) || {};
+        return !m.land && !stored.has(cleanDir(g.path));
+      });
+    }catch(e){}
     try{
       feedList.sort(function(a,b){
         const ma = metaOf(a.path), mb = metaOf(b.path);
         return ((mb && mb.shot) ? 1 : 0) - ((ma && ma.shot) ? 1 : 0);
       });
     }catch(e){}
+    total = feedList.length;
+    countLabel.textContent = total + ' games';
+    if (total === 0) {
+      feed.innerHTML = '<div class="shot"><div class="shot-poster"><div class="poster-name">No portrait games yet</div></div></div>';
+      return;
+    }
+    cards = new Array(total).fill(null);
     activate(0);
   }
   fetch('/shots/manifest.json', { cache:'no-cache' })

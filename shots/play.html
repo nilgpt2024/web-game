@@ -58,7 +58,6 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
 <div id="tools">
   <button class="tool" id="padBtn" title="Show touch controls">🎮</button>
   <button class="tool" id="tiltBtn" title="Tilt controls">📱</button>
-  <button class="tool" id="rotBtn" title="Rotate landscape">⟳</button>
 </div>
 <div class="tip" id="tip"></div>
 
@@ -71,7 +70,6 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   var autoStart = qs.get('start') !== '0';
   var wantPad = qs.get('pad') === '1';
   var wantTilt = qs.get('tilt') === '1';
-  var mq = qs.get('mode') || '';                   // 'rotate' 初始竖屏横玩
   var embed = qs.get('embed') === '1';             // 被 Game Shots 内嵌时隐藏自身工具条
 
   q = q.replace(/^\/+/, '').replace(/\/index\.html$/, '');
@@ -89,7 +87,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
 
   if (embed) document.getElementById('tools').style.display = 'none';
   var gameWin = null, gameDoc = null, ready = false;
-  var tiltOn = false, rotated = false, padOn = wantPad;
+  var tiltOn = false, padOn = wantPad;
 
   function tip(msg){
     tipEl.textContent = msg;
@@ -103,6 +101,11 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '(function(){',
     '  if (window.__shotAdapter) return; window.__shotAdapter = 1;',
     '  var doc = document, win = window;',
+    '  function mainCanvas(){',
+    '    var cs = [].slice.call(doc.querySelectorAll("canvas"));',
+    '    if (!cs.length) return null;',
+    '    return cs.sort(function(a,b){ return (b.clientWidth*b.clientHeight) - (a.clientWidth*a.clientHeight); })[0];',
+    '  }',
     '  function hideChrome(){',
     '    ["header","footer",".masthead",".topbar",".site-header",".breadcrumb",".page-footer"].forEach(function(sel){',
     '      [].slice.call(doc.querySelectorAll(sel)).forEach(function(el){',
@@ -114,7 +117,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '  function isolate(){',
     '    // 隐藏画布之外的营销区块（说明/推荐/页脚），保留 HUD 与画布容器',
     '    try{',
-    '      var c = doc.querySelector("canvas");',
+    '      var c = mainCanvas();',
     '      if (!c) return;',
     '      var chain = []; var n = c;',
     '      while (n){ chain.push(n); n = n.parentElement; }',
@@ -130,9 +133,13 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '    try{',
     '      hideChrome();',
     '      isolate();',
-    '      var c = doc.querySelector("canvas");',
+    '      var c = mainCanvas();',
     '      if (!c) return;',
     '      var ar = (c.width || 16) / (c.height || 9);',
+    '      if (!win.__shotAspect && ar > 0){',
+    '        win.__shotAspect = 1;',
+    '        try{ parent.postMessage({type:"aspect", source:"shot-inner", ar:ar}, "*"); }catch(e){}',
+    '      }',
     '      var vw = win.innerWidth, vh = win.innerHeight;',
     '      var w = vw, h = vw / ar;',
     '      if (h > vh) { h = vh; w = vh * ar; }',
@@ -147,13 +154,13 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '    }catch(e){}',
     '  }',
     '  function start(){',
-    '    var re = /^(play|start|begin|tap|click|go|enter|continue|new game)/i;',
+    '    var re = /^(play|start|begin|tap|click|go|enter|continue|new game|cut|create|build|make|generate|quick|random|ready)/i;',
     '    var els = [].slice.call(doc.querySelectorAll("button,[role=button],a.btn,.play,.start,.btn-start,#start,#play"));',
     '    for (var i = 0; i < els.length; i++){',
     '      var t = (els[i].textContent || "").trim();',
     '      if (els[i].offsetParent && re.test(t)) { els[i].click(); return true; }',
     '    }',
-    '    var c = doc.querySelector("canvas");',
+    '    var c = mainCanvas();',
     '    if (c){',
     '      var r = c.getBoundingClientRect();',
     '      ["pointerdown","pointerup","click"].forEach(function(type){',
@@ -183,7 +190,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '  var swipeY = null;',
     '  doc.addEventListener("touchstart", function(e){',
     '    var t = e.changedTouches[0];',
-    '    swipeY = (t.clientX < 34) ? t.clientY : null;',
+    '    swipeY = (t.clientX < 48) ? t.clientY : null;',
     '  }, {passive:true});',
     '  doc.addEventListener("touchend", function(e){',
     '    if (swipeY === null) { return; }',
@@ -302,22 +309,28 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   };
   if (wantTilt) startTilt();
 
-  // ---------- 旋转（竖屏横玩） ----------
-  function setRotate(on){
-    rotated = on;
-    stage.classList.toggle('rot', on);
-    document.getElementById('rotBtn').classList.toggle('on', on);
-    setTimeout(applyFit, 260);
+  // ---------- 横屏游戏判定 ----------
+  // Shots 流只做竖屏体验：画布宽高比 > 1.15 判定为横屏游戏，立即上报让上层跳过。
+  var reportedAspect = false;
+  function reportAspect(ar){
+    if (reportedAspect) return;
+    reportedAspect = true;
+    if (ar > 1.15){
+      try{ parent.postMessage({source:'shot-player', type:'land', ar:ar, key:q}, '*'); }catch(e){}
+      splash.textContent = 'Landscape game — skipping…';
+    }
   }
-  document.getElementById('rotBtn').onclick = function(){ setRotate(!rotated); };
-  if (mq === 'rotate') setRotate(true);
+  window.addEventListener('message', function(e){
+    var d = e.data || {};
+    if (d.source === 'shot-inner' && d.type === 'aspect') reportAspect(d.ar || 0);
+  });
 
   // 父页（Game Shots）可下发 start / 切页
   window.addEventListener('message', function(e){
     var d = e.data || {};
     if (d.type === 'start') post('start');
     if (d.type === 'pad') setPad(!!d.on);
-    if (d.type === 'rotate') setRotate(!rotated);
+    if (d.type === 'start') post('start');
     // 游戏内左边缘滑动 → 转给 Game Shots 切下一条
     if (d.type === 'nav') { try{ parent.postMessage(d, '*'); }catch(err){} }
   });

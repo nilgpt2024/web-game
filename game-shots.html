@@ -453,23 +453,35 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       dropGame(d.key);
       showChrome();
     }
+    // 只能在原站/外链玩、不能在流里直接开局的，也剔除
+    if (d.source === 'shot-player' && d.type === 'external'){
+      hintText.textContent = 'Opening games only — skipped one';
+      dropGame(d.key, 'shots:external');
+      showChrome();
+    }
+    // 加载完还停在菜单/设置页、点了开始也没进入游戏的，跳过
+    if (d.source === 'shot-player' && d.type === 'stuck'){
+      dropGame(d.key, 'shots:stuck');
+      showChrome();
+    }
   });
 
   // ---------- 6. 横屏游戏剔除 ----------
-  function storedLand(){
-    try{ return JSON.parse(localStorage.getItem('shots:land') || '[]'); }catch(err){ return []; }
+  function storedLand(bucket){
+    try{ return JSON.parse(localStorage.getItem(bucket || 'shots:land') || '[]'); }catch(err){ return []; }
   }
-  function rememberLand(dir){
+  function rememberLand(dir, bucket){
     try{
-      const a = storedLand();
-      if (a.indexOf(dir) === -1){ a.push(dir); localStorage.setItem('shots:land', JSON.stringify(a)); }
+      const key = bucket || 'shots:land';
+      const a = storedLand(key);
+      if (a.indexOf(dir) === -1){ a.push(dir); localStorage.setItem(key, JSON.stringify(a)); }
     }catch(err){}
   }
-  function dropGame(key){
+  function dropGame(key, bucket){
     const dir = String(key || '').replace(/^games\//, '');
     let idx = feedList.findIndex(function(g){ return cleanDir(g.path) === dir; });
     if (idx < 0) return;
-    rememberLand(dir);
+    rememberLand(dir, bucket);
     // 只摘掉这一张卡（不整屏重建）：后面的卡整体前移一格，正在跑的邻居不受影响
     if (cards[idx]) cards[idx].remove();
     cards.splice(idx, 1);
@@ -487,7 +499,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   // ---------- 7. init：先取适配清单，剔除横屏，可玩性高的排前面 ----------
   function boot(){
     try{
-      const stored = new Set(storedLand());
+      const stored = new Set(storedLand('shots:land').concat(storedLand('shots:external'), storedLand('shots:stuck')));
       feedList = feedList.filter(function(g){
         const m = metaOf(g.path) || {};
         return !m.land && !stored.has(cleanDir(g.path));

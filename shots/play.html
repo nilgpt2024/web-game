@@ -18,6 +18,11 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
 #splash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0910;
   font-size:14px;color:#9a93b3;z-index:5;transition:opacity .3s}
 #splash.hide{opacity:0;pointer-events:none}
+#swipeHint{position:fixed;left:50%;bottom:calc(14px + var(--safe-b));transform:translateX(-50%);z-index:11;
+  display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.45);
+  color:#d9d3ea;font-size:12px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .5s;white-space:nowrap}
+#swipeHint.show{opacity:1}
+#swipeHint span{font-size:14px}
 
 /* 虚拟手柄：仅键盘类游戏显示 */
 #pad{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
@@ -60,6 +65,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   <button class="tool" id="tiltBtn" title="Tilt controls">📱</button>
 </div>
 <div class="tip" id="tip"></div>
+<div id="swipeHint" aria-hidden="true"><span>︿</span> Swipe up for the next game</div>
 
 <script>
 (function(){
@@ -83,6 +89,13 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   var splash = document.getElementById('splash');
   var pad = document.getElementById('pad');
   var tipEl = document.getElementById('tip');
+  var swipeHintEl = document.getElementById('swipeHint');
+  var swipeTimer = null;
+  function showSwipeHint(ms){
+    swipeHintEl.classList.add('show');
+    clearTimeout(swipeTimer);
+    swipeTimer = setTimeout(function(){ swipeHintEl.classList.remove('show'); }, ms || 4200);
+  }
   var stage = document.getElementById('stage');
 
   if (embed) document.getElementById('tools').style.display = 'none';
@@ -153,22 +166,120 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '      doc.body.style.overflow = "hidden";',
     '    }catch(e){}',
     '  }',
-    '  function start(){',
-    '    var re = /^(play|start|begin|tap|click|go|enter|continue|new game|cut|create|build|make|generate|quick|random|ready)/i;',
-    '    var els = [].slice.call(doc.querySelectorAll("button,[role=button],a.btn,.play,.start,.btn-start,#start,#play"));',
-    '    for (var i = 0; i < els.length; i++){',
-    '      var t = (els[i].textContent || "").trim();',
-    '      if (els[i].offsetParent && re.test(t)) { els[i].click(); return true; }',
+    '  var BAD = /back|menu|setting|option|sound|music|mute|help|how ?to|instruction|credit|about|share|pause|resume|fullscreen|restart|replay|home|browse|directory|login|sign|profile|leaderboard|level select|language|中文/i;',
+    '  var GOOD = /^(play|start|begin|tap|click|cut|create|generate|quick|random|go|enter|continue|ready|solo|single|practice|launch|try|new game|play game|play now|1 player|vs (ai|computer))/i;',
+    '  function label(el){',
+    '    return ((el.textContent || "") + " " + (el.value || "") + " " + (el.getAttribute("aria-label") || "") + " " + (el.title || ""))',
+    '      .replace(/\\s+/g, " ").trim().toLowerCase();',
+    '  }',
+    '  function visible(el){',
+    '    if (!el.getClientRects().length) return false;',
+    '    var r = el.getBoundingClientRect();',
+    '    return r.width > 8 && r.height > 8;',
+    '  }',
+    '  function options(){',
+    '    var all = doc.querySelectorAll("button,[role=button],a,.btn,[onclick],input[type=button],input[type=submit]");',
+    '    var out = [];',
+    '    for (var i = 0; i < all.length; i++){',
+    '      var el = all[i];',
+    '      if (!visible(el)) continue;',
+    '      var t = label(el);',
+    '      if (!t || t.length > 40) continue;',
+    '      if (BAD.test(t)) continue;',
+    '      var r = el.getBoundingClientRect();',
+    '      var score = r.width * r.height;',
+    '      if (GOOD.test(t)) score *= 8;',
+    '      else if (/play|start/.test(t)) score *= 4;',
+    '      if (el.tagName === "A") score *= 0.6;',
+    '      out.push({el: el, t: t, score: score});',
     '    }',
+    '    out.sort(function(a,b){ return b.score - a.score; });',
+    '    return out;',
+    '  }',
+    '  var clicked = [];',
+    '  function already(el){',
+    '    for (var i = 0; i < clicked.length; i++) if (clicked[i] === el) return true;',
+    '    return false;',
+    '  }',
+    '  function tap(el){',
+    '    try{',
+    '      el.click();',
+    '      clicked.push(el);',
+    '      return true;',
+    '    }catch(e){ return false; }',
+    '  }',
+    '  var EXTERNAL = /original site|original game|itch\.io|steam|app store|google play/i;',
+    '  function isExternalOnly(){',
+    '    var all = doc.querySelectorAll("a");',
+    '    for (var i = 0; i < all.length; i++){',
+    '      var el = all[i];',
+    '      if (!visible(el)) continue;',
+    '      var t = label(el);',
+    '      var href = el.getAttribute("href") || "";',
+    '      if (EXTERNAL.test(t) && /^http/i.test(href) && href.indexOf(location.host) === -1) return true;',
+    '    }',
+    '    return false;',
+    '  }',
+    '  function tapCanvas(){',
     '    var c = mainCanvas();',
-    '    if (c){',
-    '      var r = c.getBoundingClientRect();',
-    '      ["pointerdown","pointerup","click"].forEach(function(type){',
-    '        c.dispatchEvent(new MouseEvent(type, {bubbles:true, cancelable:true, clientX:r.left + r.width/2, clientY:r.top + r.height/2}));',
-    '      });',
+    '    if (!c) return false;',
+    '    var r = c.getBoundingClientRect();',
+    '    var x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);',
+    '    ["pointerdown","pointerup","click"].forEach(function(type){',
+    '      c.dispatchEvent(new MouseEvent(type, {bubbles:true, cancelable:true, clientX:x, clientY:y}));',
+    '    });',
+    '    return true;',
+    '  }',
+    '  function start(){',
+    '    if (isExternalOnly()){',
+    '      try{ parent.postMessage({source:"shot-player", type:"external", key:q}, "*"); }catch(e){}',
+    '      return false;',
+    '    }',
+    '    // 1) 优先点真正的开始/主 CTA（Play / Start / Cut the puzzle / Create…）',
+    '    var opts = options();',
+    '    for (var i = 0; i < opts.length; i++){',
+    '      if (already(opts[i].el)) continue;',
+    '      if (GOOD.test(opts[i].t) || /play|start/.test(opts[i].t)) { tap(opts[i].el); return true; }',
+    '    }',
+    '    // 2) 任何大按钮（设置页的确认/生成按钮通常就是页面上最大的那个）',
+    '    for (var j = 0; j < opts.length; j++){',
+    '      if (already(opts[j].el)) continue;',
+    '      var r = opts[j].el.getBoundingClientRect();',
+    '      if (r.width > win.innerWidth * 0.5 && r.height > 40) { tap(opts[j].el); return true; }',
+    '    }',
+    '    // 3) 画布内的开始画面：直接点画布中心',
+    '    return tapCanvas();',
+    '  }',
+    '  function stuck(){',
+    '    // 已经点过一轮后仍然存在的开始类 CTA → 说明没真正开局',
+    '    var opts = options();',
+    '    for (var i = 0; i < opts.length; i++){',
+    '      var el = opts[i].el;',
+    '      if (!visible(el)) continue;',
+    '      if (GOOD.test(opts[i].t) || /play|start/.test(opts[i].t)) return true;',
+    '    }',
+    '    // 覆盖屏幕大半区域的说明/选关面板（不是画布）→ 还是菜单页',
+    '    var c = mainCanvas();',
+    '    var vw = win.innerWidth, vh = win.innerHeight;',
+    '    var boxes = [].slice.call(doc.body.querySelectorAll("section,article,aside,div,main"));',
+    '    for (var j = 0; j < boxes.length; j++){',
+    '      var b = boxes[j];',
+    '      if (c && (b.contains(c) || c.contains(b))) continue;',
+    '      if (b.querySelector("canvas")) continue;',
+    '      var r = b.getBoundingClientRect();',
+    '      if (r.width * r.height < vw * vh * 0.5) continue;',
+    '      if ((b.textContent || "").trim().length < 160) continue;',
+    '      // 只统计"顶层"的大面板，避免把整页容器重复计算',
+    '      if (b.parentElement && b.parentElement.getBoundingClientRect().height > r.height * 1.4) continue;',
     '      return true;',
     '    }',
     '    return false;',
+    '  }',
+    '  function reportStuck(round){',
+    '    if (win.__shotStuckSent) return;',
+    '    if (!stuck()) return;',
+    '    win.__shotStuckSent = 1;',
+    '    try{ parent.postMessage({source:"shot-player", type:"stuck", key:q, round:round || 0}, "*"); }catch(e){}',
     '  }',
     '  function key(type, code){',
     '    var k = code === "Space" ? " " : code.replace("Arrow","");',
@@ -181,38 +292,81 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '    if (d.type === "start") start();',
     '    else if (d.type === "key") { key(d.down ? "keydown" : "keyup", d.code); }',
     '    else if (d.type === "fit") fit();',
+    '    else if (d.type === "checkStuck"){ reportStuck(1); }',
     '  });',
     '  [0, 600, 1500, 2600].forEach(function(t){ setTimeout(function(){ fit(); }, t); });',
-    '  [500, 1200, 2200].forEach(function(t){ setTimeout(function(){ if(!win.__shotStarted){ if(start()) win.__shotStarted = 1; } }, t); });',
+    '  var driveN = 0, ctaN = 0;',
+    '  function drive(){',
+    '    if (driveN++ > 8) return;',
+    '    var opts = options();',
+    '    for (var i = 0; i < opts.length; i++){',
+    '      if (already(opts[i].el)) continue;',
+    '      if (GOOD.test(opts[i].t) || /play|start/.test(opts[i].t)) { tap(opts[i].el); ctaN++; return; }',
+    '    }',
+    '    if (ctaN === 0 && driveN <= 3) { tapCanvas(); return; }',
+    '    for (var j = 0; j < opts.length; j++){',
+    '      if (already(opts[j].el)) continue;',
+    '      var r = opts[j].el.getBoundingClientRect();',
+    '      if (r.width > win.innerWidth * 0.5 && r.height > 40) { tap(opts[j].el); ctaN++; return; }',
+    '    }',
+    '  }',
+    '  [300, 700, 1200, 1800, 2500, 3300, 4200, 5200].forEach(function(t){ setTimeout(drive, t); });',
     '  doc.addEventListener("visibilitychange", function(){ if(!doc.hidden) fit(); });',
     '  win.addEventListener("resize", fit);',
     '  // 左边缘上/下划 → 通知外层切下一条（避开游戏内的拖拽操作区）',
-    '  var swipeY = null;',
+    '  var sy = null, sx = null, wheelLock = 0;',
+    '  function nav(dir){ try{ parent.postMessage({type:"nav", dir:dir, source:"shot-player"}, "*"); }catch(err){} }',
     '  doc.addEventListener("touchstart", function(e){',
     '    var t = e.changedTouches[0];',
-    '    swipeY = (t.clientX < 48) ? t.clientY : null;',
+    '    sy = t.clientY; sx = t.clientX;',
     '  }, {passive:true});',
     '  doc.addEventListener("touchend", function(e){',
-    '    if (swipeY === null) { return; }',
-    '    var t = e.changedTouches[0], dy = t.clientY - swipeY;',
-    '    swipeY = null;',
-    '    if (Math.abs(dy) > 70){',
-    '      try{ parent.postMessage({type:"nav", dir: dy < 0 ? 1 : -1, source:"shot-player"}, "*"); }catch(err){}',
-    '    }',
+    '    if (sy === null) { return; }',
+    '    var t = e.changedTouches[0], dy = t.clientY - sy, dx = t.clientX - sx;',
+    '    sy = null; sx = null;',
+    '    // 整屏竖向滑动即可换游戏（横向滑动留给游戏内的拖拽操作）',
+    '    if (Math.abs(dy) > 80 && Math.abs(dy) > Math.abs(dx) * 2) nav(dy < 0 ? 1 : -1);',
+    '  }, {passive:true});',
+    '  doc.addEventListener("wheel", function(e){',
+    '    var now = Date.now();',
+    '    if (now - wheelLock < 700) return;',
+    '    if (Math.abs(e.deltaY) < 12) return;',
+    '    wheelLock = now;',
+    '    nav(e.deltaY > 0 ? 1 : -1);',
     '  }, {passive:true});',
     '})();'
   ].join('\n');
 
+  function injectInto(w, depth){
+    if (!w || depth > 2) return;
+    var injected = false;
+    try{
+      var d = w.document;
+      if (d && d.body && !w.__shotAdapter){
+        var s = d.createElement('script');
+        s.textContent = INJECT;
+        (d.head || d.body).appendChild(s);
+        injected = true;
+      }
+    }catch(e){}
+    // 很多游戏页是「外壳页 + 内嵌 iframe」，内层才是真正的游戏，逐层注入
+    try{
+      for (var i = 0; i < w.frames.length; i++){
+        injectInto(w.frames[i], depth + 1);
+      }
+    }catch(e){}
+    if (!injected) return;
+    try{ w.__shotStarted = w.__shotStarted || 0; }catch(e){}
+  }
+
   function inject(){
     try{
       gameWin = frame.contentWindow;
+      injectInto(gameWin, 0);
       gameDoc = gameWin.document;
-      if (!gameDoc || !gameDoc.body) return;
-      var s = gameDoc.createElement('script');
-      s.textContent = INJECT;
-      gameDoc.head.appendChild(s);
       ready = true;
       splash.classList.add('hide');
+      showSwipeHint(4200);
       setTimeout(function(){ try{ gameWin.focus(); }catch(e){} }, 100);
       if (autoStart) post('start');
       applyFit();
@@ -239,6 +393,8 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     setTimeout(inject, 120);
     setTimeout(function(){ if (autoStart) post('start'); }, 900);
     setTimeout(function(){ if (autoStart) post('start'); }, 2000);
+    // 后加载的内层 iframe / 延迟创建的界面，再补几次注入与点击
+    [1400, 2600, 4000].forEach(function(t){ setTimeout(function(){ try{ injectInto(frame.contentWindow, 0); }catch(e){} }, t); });
   };
   frame.src = src;
 
@@ -308,6 +464,46 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     else startTilt();
   };
   if (wantTilt) startTilt();
+
+  // ---------- 开局失败检查：仍停在菜单/设置页就上报，交给 Shots 剔除 ----------
+  var BADRE = /back|menu|setting|option|sound|music|mute|help|how to|instruction|credit|about|share|pause|resume|fullscreen|restart|replay|home|browse|directory|login|sign|profile|leaderboard|language|中文/i;
+  var GOODRE = /play|start|begin|cut|create|generate|quick|random|new game|continue|ready|solo|single|open campaign|campaign|scenario|select mode|1 player|vs (ai|computer)|ok|got it|next|skip/i;
+  function menuCtaIn(w, depth){
+    if (!w || depth > 2) return false;
+    try{
+      var d = w.document;
+      var vw = w.innerWidth || 390;
+      var list = d.querySelectorAll('button,[role=button],a,.btn,[onclick]');
+      for (var i = 0; i < list.length; i++){
+        var el = list[i];
+        if (!el.getClientRects().length) continue;
+        var r = el.getBoundingClientRect();
+        if (r.width < vw * 0.35 || r.height < 36) continue;
+        var t = ((el.textContent || '') + ' ' + (el.getAttribute('aria-label') || '')).replace(/\s+/g, ' ').trim().toLowerCase();
+        if (!t || t.length > 46) continue;
+        if (BADRE.test(t)) continue;
+        if (GOODRE.test(t)) return true;
+      }
+    }catch(e){}
+    try{
+      for (var k = 0; k < w.frames.length; k++){
+        if (menuCtaIn(w.frames[k], depth + 1)) return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  var stuckSent = false;
+  function reportStuck(){
+    if (stuckSent) return;
+    var w = null;
+    try{ w = frame.contentWindow; }catch(e){}
+    if (!w) return;
+    if (menuCtaIn(w, 0)){
+      stuckSent = true;
+      try{ parent.postMessage({source:'shot-player', type:'stuck', key:q}, '*'); }catch(err){}
+    }
+  }
+  [6500, 9000].forEach(function(t){ setTimeout(reportStuck, t); });
 
   // ---------- 横屏游戏判定 ----------
   // Shots 流只做竖屏体验：画布宽高比 > 1.15 判定为横屏游戏，立即上报让上层跳过。

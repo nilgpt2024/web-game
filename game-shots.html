@@ -182,7 +182,10 @@ button{font:inherit;color:inherit}
   const prevBtn = document.getElementById('prevBtn');
   const nextBtn = document.getElementById('nextBtn');
   const hintText = document.getElementById('hintText');
-  const total = list.length;
+  // 外链第三方站点 iframe 大概率被拒（黑屏），Shots 流内仅收录本地游戏；外链保留在主目录页
+  const feedList = list.filter(g => !/^https?:\/\//i.test(g.path));
+
+  const total = feedList.length;
   countLabel.textContent = total + ' games';
 
   if (total === 0) {
@@ -190,9 +193,14 @@ button{font:inherit;color:inherit}
     return;
   }
 
+  // 目录中带 play/ 子入口的游戏（审计脚本生成）：iframe 直接加载真实程序，跳过信息落地页
+  const SHOTS_PLAY_DIRS = ["Puzzle/vesper","Puzzle/infinite-garden","Puzzle/lantern-cove","Action/miami-flap","Action/foe-to-fleet","Action/vector-dive","Action/chrono-raid","Action/mr-nips","Action/nightborn-clash","Action/dust-ii-ops","Action/thornwake","Action/anime-rift","Action/butterball-run","Action/komorebi-kinomi","Action/knightmare-medusa","Arcade/fang-starlight-run","Arcade/tidal-rush","Arcade/luna-crimson-requiem","Arcade/bengaluru-orr-rush","Arcade/duskline-canyon-circuit","Casual/no-moat","Casual/the-free-game-web","Casual/atlas-go","Casual/monopoly-city","Casual/minimum-rage","Casual/mini-moto","Casual/lumbridge","Casual/mir176","Casual/the-legend-of-deller","Casual/nacar","Casual/below-the-hollow","Casual/astra-arcade"];
+
   function playUrl(p){
     if (/^https?:\/\//i.test(p)) return p;
-    return '/' + p.replace(/\/index\.html$/i, '/').replace(/^\/+/,'');
+    const clean = p.replace(/\/index\.html$/i, '').replace(/^games\//, '').replace(/^\/+/, '');
+    if (SHOTS_PLAY_DIRS.includes(clean)) return '/games/' + clean + '/play/';
+    return '/games/' + clean + '/';
   }
   function hueFor(cat){ let h=0; for (let i=0;i<cat.length;i++) h=(h*31+cat.charCodeAt(i))%360; return h; }
   function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -211,7 +219,7 @@ button{font:inherit;color:inherit}
 
   function buildCard(i){
     if (i<0 || i>=total || cards[i]) return cards[i];
-    const g = list[i];
+    const g = feedList[i];
     const el = document.createElement('section');
     el.className = 'shot';
     el.dataset.index = i;
@@ -284,7 +292,7 @@ button{font:inherit;color:inherit}
         const fresh = !frame.src || frame.src === 'about:blank';
         if (fresh) {
           frame.onload = function(){ kickFrame(frame); };
-          frame.src = playUrl(list[idx].path);
+          frame.src = playUrl(feedList[idx].path);
         } else {
           kickFrame(frame);
         }

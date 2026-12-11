@@ -110,6 +110,11 @@ button{font:inherit;color:inherit}
 
 /* noscript / seo footer copy */
 .seo-copy{display:none}
+body.chrome-hidden .topbar,
+body.chrome-hidden .rail,
+body.chrome-hidden .hint,
+body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
+.topbar,.rail,.hint,.shot-overlay{transition:opacity .35s}
 
 @media (max-width:560px){
   .shot-title{font-size:18px}
@@ -193,14 +198,26 @@ button{font:inherit;color:inherit}
     return;
   }
 
-  // 目录中带 play/ 子入口的游戏（审计脚本生成）：iframe 直接加载真实程序，跳过信息落地页
-  const SHOTS_PLAY_DIRS = ["Puzzle/vesper","Puzzle/infinite-garden","Puzzle/lantern-cove","Action/miami-flap","Action/foe-to-fleet","Action/vector-dive","Action/chrono-raid","Action/mr-nips","Action/nightborn-clash","Action/dust-ii-ops","Action/thornwake","Action/anime-rift","Action/butterball-run","Action/komorebi-kinomi","Action/knightmare-medusa","Arcade/fang-starlight-run","Arcade/tidal-rush","Arcade/luna-crimson-requiem","Arcade/bengaluru-orr-rush","Arcade/duskline-canyon-circuit","Casual/no-moat","Casual/the-free-game-web","Casual/atlas-go","Casual/monopoly-city","Casual/minimum-rage","Casual/mini-moto","Casual/lumbridge","Casual/mir176","Casual/the-legend-of-deller","Casual/nacar","Casual/below-the-hollow","Casual/astra-arcade"];
+  // 适配层清单（shots/manifest.json 由审计脚本生成）
+  // pad=1 键盘游戏已加虚拟手柄；tilt=1 支持倾斜；entry=play 走真实构建入口
+  let SHOT_META = {};
+  function cleanDir(p){
+    return p.replace(/\/index\.html$/i, '').replace(/^games\//, '').replace(/^\/+|\/+$/g, '');
+  }
+  function metaOf(p){ return SHOT_META[cleanDir(p)] || null; }
+  function gameUrl(p){ return '/games/' + cleanDir(p) + '/'; }
 
   function playUrl(p){
     if (/^https?:\/\//i.test(p)) return p;
-    const clean = p.replace(/\/index\.html$/i, '').replace(/^games\//, '').replace(/^\/+/, '');
-    if (SHOTS_PLAY_DIRS.includes(clean)) return '/games/' + clean + '/play/';
-    return '/games/' + clean + '/';
+    const key = cleanDir(p);
+    const m = SHOT_META[key] || {};
+    const qs = new URLSearchParams();
+    qs.set('g', 'games/' + key);
+    qs.set('embed', '1');
+    if (m.entry === 'play') qs.set('entry', 'play');
+    if (m.pad) qs.set('pad', '1');
+    if (m.tilt) qs.set('tilt', '1');
+    return '/shots/play.html?' + qs.toString();
   }
   function hueFor(cat){ let h=0; for (let i=0;i<cat.length;i++) h=(h*31+cat.charCodeAt(i))%360; return h; }
   function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -224,8 +241,12 @@ button{font:inherit;color:inherit}
     el.className = 'shot';
     el.dataset.index = i;
     const hue = hueFor(g.category);
+    const meta = metaOf(g.path) || {};
     const chips = [
       '<span class="chip">'+esc(catLabel[g.category]||g.category)+'</span>',
+      meta.pad ? '<span class="chip">Touch pad</span>' : '',
+      meta.tilt ? '<span class="chip">Tilt</span>' : '',
+      meta.land ? '<span class="chip">Landscape</span>' : '',
       g.isNew ? '<span class="chip new">NEW</span>' : ''
     ].join('');
     const posterBg = 'background:radial-gradient(120% 120% at 30% 20%, hsl('+hue+' 45% 22%), hsl('+((hue+40)%360)+' 50% 10%))';
@@ -244,7 +265,9 @@ button{font:inherit;color:inherit}
         '<div class="shot-title">'+esc(g.name)+'</div>'+
         '<div class="shot-desc">'+esc(g.desc||'')+'</div>'+
         '<div class="shot-actions">'+
-          '<a class="btn btn-ghost" href="'+playUrl(g.path)+'" target="_blank" rel="noopener">Full page ↗</a>'+
+          '<button class="btn btn-primary" data-act="restart">↻ Replay</button>'+
+          '<button class="btn btn-ghost" data-act="rotate">⟳ Rotate</button>'+
+          '<a class="btn btn-ghost" href="'+gameUrl(g.path)+'" target="_blank" rel="noopener">Full page ↗</a>'+
         '</div>'+
       '</div>';
     feed.appendChild(el);
@@ -253,6 +276,21 @@ button{font:inherit;color:inherit}
   }
 
   function frameOf(el){ return el.querySelector('.shot-frame'); }
+
+  // 覆盖层操作：重开 / 旋转（发给适配层）
+  feed.addEventListener('click', function(e){
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const el = btn.closest('.shot');
+    if (!el) return;
+    const frame = frameOf(el);
+    if (!frame) return;
+    const act = btn.dataset.act;
+    try{
+      if (act === 'rotate') frame.contentWindow.postMessage({ type:'rotate', source:'game-shots' }, '*');
+      if (act === 'restart') frame.contentWindow.postMessage({ type:'start', source:'game-shots' }, '*'), frame.contentWindow.location.reload();
+    }catch(err){}
+  });
 
   // Once a game frame finishes loading, focus it and send a synthetic first
   // interaction so games that wait for one tap start without an extra click.
@@ -309,7 +347,14 @@ button{font:inherit;color:inherit}
     feed.scrollTo({ top: i * feed.clientHeight, behavior: 'smooth' });
   }
 
+  let chromeTimer = null;
+  function showChrome(){
+    document.body.classList.remove('chrome-hidden');
+    clearTimeout(chromeTimer);
+    chromeTimer = setTimeout(function(){ document.body.classList.add('chrome-hidden'); }, 3200);
+  }
   function updateRail(i){
+    showChrome();
     // dots: only render a compact window around current to keep DOM light
     dotsEl.innerHTML = '';
     const start = Math.max(0, i-6), end = Math.min(total-1, i+6);
@@ -404,8 +449,28 @@ button{font:inherit;color:inherit}
     document.removeEventListener('pointerdown', once);
   }, { once:true });
 
-  // ---------- 6. init ----------
-  activate(0);
+  // 游戏内左边缘上/下滑 → 切下一条（适配层转发）
+  window.addEventListener('message', function(e){
+    var d = e.data || {};
+    if (d.source === 'shot-player' && d.type === 'nav'){
+      goTo(current + (d.dir > 0 ? 1 : -1));
+    }
+  });
+
+  // ---------- 6. init：先取适配清单，可玩性高的排前面 ----------
+  function boot(){
+    try{
+      feedList.sort(function(a,b){
+        const ma = metaOf(a.path), mb = metaOf(b.path);
+        return ((mb && mb.shot) ? 1 : 0) - ((ma && ma.shot) ? 1 : 0);
+      });
+    }catch(e){}
+    activate(0);
+  }
+  fetch('/shots/manifest.json', { cache:'no-cache' })
+    .then(function(r){ return r.ok ? r.json() : {}; })
+    .then(function(m){ SHOT_META = m || {}; boot(); })
+    .catch(boot);
 })();
 </script>
 </body>

@@ -63,7 +63,9 @@ button{font:inherit;color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 .shot-overlay{position:absolute;left:0;right:0;bottom:0;padding:18px 18px calc(18px + var(--safe-bottom));
-  background:linear-gradient(to top,rgba(6,5,10,.92) 0%,rgba(6,5,10,.55) 55%,transparent 100%);}
+  background:linear-gradient(to top,rgba(6,5,10,.92) 0%,rgba(6,5,10,.55) 55%,transparent 100%);
+  pointer-events:none}
+.shot-overlay .btn{pointer-events:auto}
 .shot-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#e9e4ff;
   background:rgba(124,108,255,.18);border:1px solid rgba(124,108,255,.35);border-radius:999px;padding:5px 11px}
@@ -237,8 +239,7 @@ button{font:inherit;color:inherit}
         '<div class="shot-title">'+esc(g.name)+'</div>'+
         '<div class="shot-desc">'+esc(g.desc||'')+'</div>'+
         '<div class="shot-actions">'+
-          '<button class="btn btn-primary" data-act="play">▶ Play now</button>'+
-          '<a class="btn btn-ghost" href="'+playUrl(g.path)+'" target="_blank" rel="noopener">Open full page ↗</a>'+
+          '<a class="btn btn-ghost" href="'+playUrl(g.path)+'" target="_blank" rel="noopener">Full page ↗</a>'+
         '</div>'+
       '</div>';
     feed.appendChild(el);
@@ -247,6 +248,28 @@ button{font:inherit;color:inherit}
   }
 
   function frameOf(el){ return el.querySelector('.shot-frame'); }
+
+  // Once a game frame finishes loading, focus it and send a synthetic first
+  // interaction so games that wait for one tap start without an extra click.
+  function kickFrame(frame){
+    try {
+      const w = frame.contentWindow;
+      if (!w) return;
+      w.focus();
+      let doc = null;
+      try { doc = w.document; } catch (e) { doc = null; } // cross-origin: skip DOM injection
+      if (doc) {
+        const target = doc.body || doc.documentElement;
+        if (target) {
+          ['pointerdown','pointerup','click','touchstart'].forEach(function(t){
+            const Ev = w.MouseEvent || w.Event;
+            target.dispatchEvent(new Ev(t, { bubbles:true, cancelable:true, view:w }));
+          });
+        }
+      }
+      w.postMessage({ type:'start', source:'game-shots' }, '*');
+    } catch (e) { /* noop */ }
+  }
 
   function activate(i){
     if (i === current) return;
@@ -261,7 +284,13 @@ button{font:inherit;color:inherit}
       const on = idx === i;
       el.classList.toggle('active', on);
       if (on) {
-        if (!frame.src || frame.src === 'about:blank') frame.src = playUrl(list[idx].path);
+        const fresh = !frame.src || frame.src === 'about:blank';
+        if (fresh) {
+          frame.onload = function(){ kickFrame(frame); };
+          frame.src = playUrl(list[idx].path);
+        } else {
+          kickFrame(frame);
+        }
       } else {
         // keep neighbor preload light: blank out non-active frames to save CPU
         if (Math.abs(idx - i) > 1) frame.src = 'about:blank';
@@ -334,17 +363,6 @@ button{font:inherit;color:inherit}
 
   prevBtn.onclick = function(){ goTo(current-1); };
   nextBtn.onclick = function(){ goTo(current+1); };
-
-  // Play button: ensure frame loaded and focused
-  feed.addEventListener('click', function(e){
-    const btn = e.target.closest('[data-act="play"]');
-    if (!btn) return;
-    const el = btn.closest('.shot');
-    const idx = Number(el.dataset.index);
-    activate(idx);
-    const frame = frameOf(el);
-    if (frame && frame.src && frame.src !== 'about:blank') frame.focus();
-  });
 
   // ---------- 5. tilt / device orientation (hook for tilt-enabled games) ----------
   function bindTilt(){

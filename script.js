@@ -721,110 +721,6 @@ const gamesData ={
         { name: 'Snow Realm — a 3D Christmas town', lang: 'no_need', added: '2026-12-08', path: 'https://snowrealm.yivano.com', preview: '', icon: 'fas fa-gamepad', desc: 'Fly a reindeer sleigh through a snowy valley under the aurora, watch a fireworks show, and send a wish as fireworks to a friend. Built in 12 days with Fable 5.2 and Gemini Neon.', nameZh: '雪境 Snow Realm 3D 圣诞小镇', descZh: '坐麋鹿雪橇飞过极光下的雪谷和冰灯园，看烟花秀，再写一句话放成烟花发给朋友；用 Fable 5.2 和 Gemini Neon 做了 12 天', author: 'yanchuanlab', source: 'Claude Fable 5.2 · awesome-fable-5.2', model: 'Claude Fable 5.2', likes: 10, github: '', post: 'https://x.com/yanchuanlab/status/2129932310640574687', external: true, isNew: true }
     ]
 };
-// 生成艺术体验（AI 生成交互体验合集）：独立于玩法分类展示，不参与筛选与计数
-const genArtExperiences = [
-    { name: 'Orbital Garden', path: 'games/Astra/Orbital-Garden/index.html', preview: 'games/Astra/Orbital-Garden/preview.webp', icon: 'fas fa-atom', desc: 'Orbit garden: touchable generative art.' },
-    { name: 'Vesper — Aurora Observatory', path: 'games/Astra/MiaAI-Experiences/001-aurora-observatory/index.html', preview: 'games/Astra/MiaAI-Experiences/001-aurora-observatory/preview.jpg', icon: 'fas fa-palette', desc: 'Vesper — Aurora Observatory — an AI-generated interactive experience.' },
-    { name: 'FORM / Independent Design Review', path: 'games/Astra/MiaAI-Experiences/002-form-editorial/index.html', preview: 'games/Astra/MiaAI-Experiences/002-form-editorial/preview.jpg', icon: 'fas fa-palette', desc: 'FORM / Independent Design Review — an AI-generated interactive experience.' },
-    { name: 'Tempo — Time in Motion', path: 'games/Astra/MiaAI-Experiences/003-kinetic-time/index.html', preview: 'games/Astra/MiaAI-Experiences/003-kinetic-time/preview.jpg', icon: 'fas fa-palette', desc: 'Tempo — Time in Motion — an AI-generated interactive experience.' },
-    { name: 'Dune — Architecture of Stillness', path: 'games/Astra/MiaAI-Experiences/004-dune-residence/index.html', preview: 'games/Astra/MiaAI-Experiences/004-dune-residence/preview.jpg', icon: 'fas fa-palette', desc: 'Dune — Architecture of Stillness — an AI-generated interactive experience.' },
-    { name: 'Abyss / Deep Ocean Survey', path: 'games/Astra/MiaAI-Experiences/005-abyss-sonar/index.html', preview: 'games/Astra/MiaAI-Experiences/005-abyss-sonar/preview.jpg', icon: 'fas fa-palette', desc: 'Abyss / Deep Ocean Survey — an AI-generated interactive experience.' },
-    { name: 'Side A — A Listening Room', path: 'games/Astra/MiaAI-Experiences/006-side-a-records/index.html', preview: 'games/Astra/MiaAI-Experiences/006-side-a-records/preview.jpg', icon: 'fas fa-palette', desc: 'Side A — A Listening Room — an AI-generated interactive experience.' },
-    { name: 'Herbarium / Collected in Quiet', path: 'games/Astra/MiaAI-Experiences/007-herbarium/index.html', preview: 'games/Astra/MiaAI-Experiences/007-herbarium/preview.jpg', icon: 'fas fa-palette', desc: 'Herbarium / Collected in Quiet — an AI-generated interactive experience.' },
-    { name: 'Nacre / The Shape of a Memory', path: 'games/Astra/MiaAI-Experiences/008-nacre-parfum/index.html', preview: 'games/Astra/MiaAI-Experiences/008-nacre-parfum/preview.jpg', icon: 'fas fa-palette', desc: 'Nacre / The Shape of a Memory — an AI-generated interactive experience.' },
-    { name: 'Unusual Practice / Independent Designer', path: 'games/Astra/MiaAI-Experiences/009-unusual-practice/index.html', preview: 'games/Astra/MiaAI-Experiences/009-unusual-practice/preview.jpg', icon: 'fas fa-palette', desc: 'Unusual Practice / Independent Designer — an AI-generated interactive experience.' },
-    { name: 'Melt / Take Your Time', path: 'games/Astra/MiaAI-Experiences/010-lava-lounge/index.html', preview: 'games/Astra/MiaAI-Experiences/010-lava-lounge/preview.jpg', icon: 'fas fa-palette', desc: 'Melt / Take Your Time — an AI-generated interactive experience.' },
-    { name: 'Elsewhere / A Postcard Collection', path: 'games/Astra/MiaAI-Experiences/011-postcards-from-elsewhere/index.html', preview: 'games/Astra/MiaAI-Experiences/011-postcards-from-elsewhere/preview.jpg', icon: 'fas fa-palette', desc: 'Elsewhere / A Postcard Collection — an AI-generated interactive experience.' },
-    { name: 'Word Garden / Small Poems', path: 'games/Astra/MiaAI-Experiences/012-word-garden/index.html', preview: 'games/Astra/MiaAI-Experiences/012-word-garden/preview.jpg', icon: 'fas fa-palette', desc: 'Word Garden / Small Poems — an AI-generated interactive experience.' },
-    { name: 'Pixel Orchard / Memory Harvest', path: 'games/Astra/MiaAI-Experiences/013-pixel-orchard/index.html', preview: 'games/Astra/MiaAI-Experiences/013-pixel-orchard/preview.jpg', icon: 'fas fa-palette', desc: 'Pixel Orchard / Memory Harvest — an AI-generated interactive experience.' },
-    { name: 'Window Seat / An Afternoon Indoors', path: 'games/Astra/MiaAI-Experiences/014-storm-window/index.html', preview: 'games/Astra/MiaAI-Experiences/014-storm-window/preview.jpg', icon: 'fas fa-palette', desc: 'Window Seat / An Afternoon Indoors — an AI-generated interactive experience.' },
-    { name: 'Fold / One Sheet, Infinite Possibility', path: 'games/Astra/MiaAI-Experiences/015-fold-studio/index.html', preview: 'games/Astra/MiaAI-Experiences/015-fold-studio/preview.jpg', icon: 'fas fa-palette', desc: 'Fold / One Sheet, Infinite Possibility — an AI-generated interactive experience.' },
-    { name: 'Sunprint / A Blueprint of Light', path: 'games/Astra/MiaAI-Experiences/016-blueprint-of-light/index.html', preview: 'games/Astra/MiaAI-Experiences/016-blueprint-of-light/preview.jpg', icon: 'fas fa-palette', desc: 'Sunprint / A Blueprint of Light — an AI-generated interactive experience.' },
-    { name: 'Pelagia / A Ballet Without Gravity', path: 'games/Astra/MiaAI-Experiences/017-jellyfish-ballet/index.html', preview: 'games/Astra/MiaAI-Experiences/017-jellyfish-ballet/preview.jpg', icon: 'fas fa-palette', desc: 'Pelagia / A Ballet Without Gravity — an AI-generated interactive experience.' },
-    { name: 'Labyrinth Club / Find Your Way', path: 'games/Astra/MiaAI-Experiences/018-labyrinth-club/index.html', preview: 'games/Astra/MiaAI-Experiences/018-labyrinth-club/preview.jpg', icon: 'fas fa-palette', desc: 'Labyrinth Club / Find Your Way — an AI-generated interactive experience.' },
-    { name: 'Komorebi / The Lunch Ritual', path: 'games/Astra/MiaAI-Experiences/019-komorebi-kitchen/index.html', preview: 'games/Astra/MiaAI-Experiences/019-komorebi-kitchen/preview.jpg', icon: 'fas fa-palette', desc: 'Komorebi / The Lunch Ritual — an AI-generated interactive experience.' },
-    { name: 'Chroma Field / A Living Color Study', path: 'games/Astra/MiaAI-Experiences/020-chroma-field/index.html', preview: 'games/Astra/MiaAI-Experiences/020-chroma-field/preview.jpg', icon: 'fas fa-palette', desc: 'Chroma Field / A Living Color Study — an AI-generated interactive experience.' },
-    { name: 'Somewhere / Departures for the Imagination', path: 'games/Astra/MiaAI-Experiences/021-departure-board/index.html', preview: 'games/Astra/MiaAI-Experiences/021-departure-board/preview.jpg', icon: 'fas fa-palette', desc: 'Somewhere / Departures for the Imagination — an AI-generated interactive experience.' },
-    { name: 'Thread &amp; Form / Digital Loom', path: 'games/Astra/MiaAI-Experiences/022-thread-and-form/index.html', preview: 'games/Astra/MiaAI-Experiences/022-thread-and-form/preview.jpg', icon: 'fas fa-palette', desc: 'Thread &amp; Form / Digital Loom — an AI-generated interactive experience.' },
-    { name: 'Ridgeline / The Long Way Up', path: 'games/Astra/MiaAI-Experiences/023-ridgeline/index.html', preview: 'games/Astra/MiaAI-Experiences/023-ridgeline/preview.jpg', icon: 'fas fa-palette', desc: 'Ridgeline / The Long Way Up — an AI-generated interactive experience.' },
-    { name: 'Small Victories / The Everyday Comic', path: 'games/Astra/MiaAI-Experiences/024-small-victories/index.html', preview: 'games/Astra/MiaAI-Experiences/024-small-victories/preview.jpg', icon: 'fas fa-palette', desc: 'Small Victories / The Everyday Comic — an AI-generated interactive experience.' },
-    { name: 'Aeroform / Objects of Forward Motion', path: 'games/Astra/MiaAI-Experiences/025-aero-form/index.html', preview: 'games/Astra/MiaAI-Experiences/025-aero-form/preview.jpg', icon: 'fas fa-palette', desc: 'Aeroform / Objects of Forward Motion — an AI-generated interactive experience.' },
-    { name: 'Tidal Hours', path: 'games/Astra/MiaAI-Experiences/026-tidal-hours/index.html', preview: 'games/Astra/MiaAI-Experiences/026-tidal-hours/preview.jpg', icon: 'fas fa-palette', desc: 'Tidal Hours — an AI-generated interactive experience.' },
-    { name: 'Cabinet of Minerals', path: 'games/Astra/MiaAI-Experiences/027-mineral-cabinet/index.html', preview: 'games/Astra/MiaAI-Experiences/027-mineral-cabinet/preview.jpg', icon: 'fas fa-palette', desc: 'Cabinet of Minerals — an AI-generated interactive experience.' },
-    { name: 'Night Almanac', path: 'games/Astra/MiaAI-Experiences/028-lunar-calendar/index.html', preview: 'games/Astra/MiaAI-Experiences/028-lunar-calendar/preview.jpg', icon: 'fas fa-palette', desc: 'Night Almanac — an AI-generated interactive experience.' },
-    { name: 'Pollen Atlas', path: 'games/Astra/MiaAI-Experiences/029-pollen-atlas/index.html', preview: 'games/Astra/MiaAI-Experiences/029-pollen-atlas/preview.jpg', icon: 'fas fa-palette', desc: 'Pollen Atlas — an AI-generated interactive experience.' },
-    { name: 'Contour Office', path: 'games/Astra/MiaAI-Experiences/030-contour-office/index.html', preview: 'games/Astra/MiaAI-Experiences/030-contour-office/preview.jpg', icon: 'fas fa-palette', desc: 'Contour Office — an AI-generated interactive experience.' },
-    { name: 'Deep Listening', path: 'games/Astra/MiaAI-Experiences/031-whale-frequency/index.html', preview: 'games/Astra/MiaAI-Experiences/031-whale-frequency/preview.jpg', icon: 'fas fa-palette', desc: 'Deep Listening — an AI-generated interactive experience.' },
-    { name: 'The Fern House', path: 'games/Astra/MiaAI-Experiences/032-fern-house/index.html', preview: 'games/Astra/MiaAI-Experiences/032-fern-house/preview.jpg', icon: 'fas fa-palette', desc: 'The Fern House — an AI-generated interactive experience.' },
-    { name: 'The Barometer Room', path: 'games/Astra/MiaAI-Experiences/033-barometer-room/index.html', preview: 'games/Astra/MiaAI-Experiences/033-barometer-room/preview.jpg', icon: 'fas fa-palette', desc: 'The Barometer Room — an AI-generated interactive experience.' },
-    { name: 'Totality', path: 'games/Astra/MiaAI-Experiences/034-eclipse-chamber/index.html', preview: 'games/Astra/MiaAI-Experiences/034-eclipse-chamber/preview.jpg', icon: 'fas fa-palette', desc: 'Totality — an AI-generated interactive experience.' },
-    { name: 'Reef Reserve', path: 'games/Astra/MiaAI-Experiences/035-reef-reserve/index.html', preview: 'games/Astra/MiaAI-Experiences/035-reef-reserve/preview.jpg', icon: 'fas fa-palette', desc: 'Reef Reserve — an AI-generated interactive experience.' },
-    { name: 'White Silence', path: 'games/Astra/MiaAI-Experiences/036-arctic-journal/index.html', preview: 'games/Astra/MiaAI-Experiences/036-arctic-journal/preview.jpg', icon: 'fas fa-palette', desc: 'White Silence — an AI-generated interactive experience.' },
-    { name: 'Borrowed Skies', path: 'games/Astra/MiaAI-Experiences/037-migration-map/index.html', preview: 'games/Astra/MiaAI-Experiences/037-migration-map/preview.jpg', icon: 'fas fa-palette', desc: 'Borrowed Skies — an AI-generated interactive experience.' },
-    { name: 'Chromatic Passage', path: 'games/Astra/MiaAI-Experiences/038-prism-studio/index.html', preview: 'games/Astra/MiaAI-Experiences/038-prism-studio/preview.jpg', icon: 'fas fa-palette', desc: 'Chromatic Passage — an AI-generated interactive experience.' },
-    { name: 'Sand Has Memory', path: 'games/Astra/MiaAI-Experiences/039-sand-memory/index.html', preview: 'games/Astra/MiaAI-Experiences/039-sand-memory/preview.jpg', icon: 'fas fa-palette', desc: 'Sand Has Memory — an AI-generated interactive experience.' },
-    { name: 'Solar Garden', path: 'games/Astra/MiaAI-Experiences/040-solar-garden/index.html', preview: 'games/Astra/MiaAI-Experiences/040-solar-garden/preview.jpg', icon: 'fas fa-palette', desc: 'Solar Garden — an AI-generated interactive experience.' },
-    { name: 'One Thousand Wishes / Lantern Night', path: 'games/Astra/MiaAI-Experiences/041-lantern-festival/index.html', preview: 'games/Astra/MiaAI-Experiences/041-lantern-festival/preview.jpg', icon: 'fas fa-palette', desc: 'One Thousand Wishes / Lantern Night — an AI-generated interactive experience.' },
-    { name: 'A Museum of Folds', path: 'games/Astra/MiaAI-Experiences/042-paper-museum/index.html', preview: 'games/Astra/MiaAI-Experiences/042-paper-museum/preview.jpg', icon: 'fas fa-palette', desc: 'A Museum of Folds — an AI-generated interactive experience.' },
-    { name: 'The Sun Keeps Time', path: 'games/Astra/MiaAI-Experiences/043-sundial-courtyard/index.html', preview: 'games/Astra/MiaAI-Experiences/043-sundial-courtyard/preview.jpg', icon: 'fas fa-palette', desc: 'The Sun Keeps Time — an AI-generated interactive experience.' },
-    { name: 'A Thought Takes Shape', path: 'games/Astra/MiaAI-Experiences/044-thought-network/index.html', preview: 'games/Astra/MiaAI-Experiences/044-thought-network/preview.jpg', icon: 'fas fa-palette', desc: 'A Thought Takes Shape — an AI-generated interactive experience.' },
-    { name: 'The Seed Library', path: 'games/Astra/MiaAI-Experiences/045-seed-library/index.html', preview: 'games/Astra/MiaAI-Experiences/045-seed-library/preview.jpg', icon: 'fas fa-palette', desc: 'The Seed Library — an AI-generated interactive experience.' },
-    { name: 'Wind Chapel', path: 'games/Astra/MiaAI-Experiences/046-wind-chapel/index.html', preview: 'games/Astra/MiaAI-Experiences/046-wind-chapel/preview.jpg', icon: 'fas fa-palette', desc: 'Wind Chapel — an AI-generated interactive experience.' },
-    { name: 'Time, Compressed', path: 'games/Astra/MiaAI-Experiences/047-ice-core-archive/index.html', preview: 'games/Astra/MiaAI-Experiences/047-ice-core-archive/preview.jpg', icon: 'fas fa-palette', desc: 'Time, Compressed — an AI-generated interactive experience.' },
-    { name: 'The Dream Index', path: 'games/Astra/MiaAI-Experiences/048-dream-index/index.html', preview: 'games/Astra/MiaAI-Experiences/048-dream-index/preview.jpg', icon: 'fas fa-palette', desc: 'The Dream Index — an AI-generated interactive experience.' },
-    { name: 'Where Ink Goes', path: 'games/Astra/MiaAI-Experiences/049-ink-diffusion/index.html', preview: 'games/Astra/MiaAI-Experiences/049-ink-diffusion/preview.jpg', icon: 'fas fa-palette', desc: 'Where Ink Goes — an AI-generated interactive experience.' },
-    { name: 'Letters in the Dark', path: 'games/Astra/MiaAI-Experiences/050-star-navigation/index.html', preview: 'games/Astra/MiaAI-Experiences/050-star-navigation/preview.jpg', icon: 'fas fa-palette', desc: 'Letters in the Dark — an AI-generated interactive experience.' },
-    { name: 'Komorebi — Tea Ritual', path: 'games/Astra/MiaAI-Experiences/051-tea-ceremony/index.html', preview: 'games/Astra/MiaAI-Experiences/051-tea-ceremony/preview.jpg', icon: 'fas fa-palette', desc: 'Komorebi — Tea Ritual — an AI-generated interactive experience.' },
-    { name: 'Equal / A Study in Pressure', path: 'games/Astra/MiaAI-Experiences/052-hydraulic-balance/index.html', preview: 'games/Astra/MiaAI-Experiences/052-hydraulic-balance/preview.jpg', icon: 'fas fa-palette', desc: 'Equal / A Study in Pressure — an AI-generated interactive experience.' },
-    { name: 'Form / Type Playground', path: 'games/Astra/MiaAI-Experiences/053-type-specimen/index.html', preview: 'games/Astra/MiaAI-Experiences/053-type-specimen/preview.jpg', icon: 'fas fa-palette', desc: 'Form / Type Playground — an AI-generated interactive experience.' },
-    { name: 'Selene / Moon Journal', path: 'games/Astra/MiaAI-Experiences/054-lunar-planner/index.html', preview: 'games/Astra/MiaAI-Experiences/054-lunar-planner/preview.jpg', icon: 'fas fa-palette', desc: 'Selene / Moon Journal — an AI-generated interactive experience.' },
-    { name: 'Chroma / Color Kitchen', path: 'games/Astra/MiaAI-Experiences/055-chromatic-mixer/index.html', preview: 'games/Astra/MiaAI-Experiences/055-chromatic-mixer/preview.jpg', icon: 'fas fa-palette', desc: 'Chroma / Color Kitchen — an AI-generated interactive experience.' },
-    { name: 'Midnight Frequency', path: 'games/Astra/MiaAI-Experiences/056-midnight-radio/index.html', preview: 'games/Astra/MiaAI-Experiences/056-midnight-radio/preview.jpg', icon: 'fas fa-palette', desc: 'Midnight Frequency — an AI-generated interactive experience.' },
-    { name: 'Still / A Small Garden', path: 'games/Astra/MiaAI-Experiences/057-zen-stones/index.html', preview: 'games/Astra/MiaAI-Experiences/057-zen-stones/preview.jpg', icon: 'fas fa-palette', desc: 'Still / A Small Garden — an AI-generated interactive experience.' },
-    { name: 'The Object Archive', path: 'games/Astra/MiaAI-Experiences/058-archive-vault/index.html', preview: 'games/Astra/MiaAI-Experiences/058-archive-vault/preview.jpg', icon: 'fas fa-palette', desc: 'The Object Archive — an AI-generated interactive experience.' },
-    { name: 'Split / Precision Timer', path: 'games/Astra/MiaAI-Experiences/059-sprint-clock/index.html', preview: 'games/Astra/MiaAI-Experiences/059-sprint-clock/preview.jpg', icon: 'fas fa-palette', desc: 'Split / Precision Timer — an AI-generated interactive experience.' },
-    { name: 'Sunday / Pasta for Everyone', path: 'games/Astra/MiaAI-Experiences/060-pasta-table/index.html', preview: 'games/Astra/MiaAI-Experiences/060-pasta-table/preview.jpg', icon: 'fas fa-palette', desc: 'Sunday / Pasta for Everyone — an AI-generated interactive experience.' },
-    { name: 'Elsewhere / City Lines', path: 'games/Astra/MiaAI-Experiences/061-metro-map/index.html', preview: 'games/Astra/MiaAI-Experiences/061-metro-map/preview.jpg', icon: 'fas fa-palette', desc: 'Elsewhere / City Lines — an AI-generated interactive experience.' },
-    { name: 'Aster / Connect the Night', path: 'games/Astra/MiaAI-Experiences/062-star-atlas/index.html', preview: 'games/Astra/MiaAI-Experiences/062-star-atlas/preview.jpg', icon: 'fas fa-palette', desc: 'Aster / Connect the Night — an AI-generated interactive experience.' },
-    { name: 'Resonance / Wave Studio', path: 'games/Astra/MiaAI-Experiences/063-sound-shapes/index.html', preview: 'games/Astra/MiaAI-Experiences/063-sound-shapes/preview.jpg', icon: 'fas fa-palette', desc: 'Resonance / Wave Studio — an AI-generated interactive experience.' },
-    { name: 'Beyond / A Fourth-Dimensional Study', path: 'games/Astra/MiaAI-Experiences/064-fourth-dimension/index.html', preview: 'games/Astra/MiaAI-Experiences/064-fourth-dimension/preview.jpg', icon: 'fas fa-palette', desc: 'Beyond / A Fourth-Dimensional Study — an AI-generated interactive experience.' },
-    { name: 'Bloom / Botanical Geometry', path: 'games/Astra/MiaAI-Experiences/065-bloom-lab/index.html', preview: 'games/Astra/MiaAI-Experiences/065-bloom-lab/preview.jpg', icon: 'fas fa-palette', desc: 'Bloom / Botanical Geometry — an AI-generated interactive experience.' },
-    { name: 'Knight / A Study in Movement', path: 'games/Astra/MiaAI-Experiences/066-knights-tour/index.html', preview: 'games/Astra/MiaAI-Experiences/066-knights-tour/preview.jpg', icon: 'fas fa-palette', desc: 'Knight / A Study in Movement — an AI-generated interactive experience.' },
-    { name: 'Blue / Beneath the Surface', path: 'games/Astra/MiaAI-Experiences/067-glacier-study/index.html', preview: 'games/Astra/MiaAI-Experiences/067-glacier-study/preview.jpg', icon: 'fas fa-palette', desc: 'Blue / Beneath the Surface — an AI-generated interactive experience.' },
-    { name: 'Fieldnotes / A Place for Small Ideas', path: 'games/Astra/MiaAI-Experiences/068-field-notes/index.html', preview: 'games/Astra/MiaAI-Experiences/068-field-notes/preview.jpg', icon: 'fas fa-palette', desc: 'Fieldnotes / A Place for Small Ideas — an AI-generated interactive experience.' },
-    { name: 'After Hours / Ticket Studio', path: 'games/Astra/MiaAI-Experiences/069-night-ticket/index.html', preview: 'games/Astra/MiaAI-Experiences/069-night-ticket/preview.jpg', icon: 'fas fa-palette', desc: 'After Hours / Ticket Studio — an AI-generated interactive experience.' },
-    { name: 'Equilibrium / Mobile Study', path: 'games/Astra/MiaAI-Experiences/070-kinetic-balance/index.html', preview: 'games/Astra/MiaAI-Experiences/070-kinetic-balance/preview.jpg', icon: 'fas fa-palette', desc: 'Equilibrium / Mobile Study — an AI-generated interactive experience.' },
-    { name: 'Room / One Thing at a Time', path: 'games/Astra/MiaAI-Experiences/071-focus-room/index.html', preview: 'games/Astra/MiaAI-Experiences/071-focus-room/preview.jpg', icon: 'fas fa-palette', desc: 'Room / One Thing at a Time — an AI-generated interactive experience.' },
-    { name: 'Patchwork / Pixel Quilt', path: 'games/Astra/MiaAI-Experiences/072-pixel-quilt/index.html', preview: 'games/Astra/MiaAI-Experiences/072-pixel-quilt/preview.jpg', icon: 'fas fa-palette', desc: 'Patchwork / Pixel Quilt — an AI-generated interactive experience.' },
-    { name: 'Terroir / Tasting Notes', path: 'games/Astra/MiaAI-Experiences/073-cellar-notes/index.html', preview: 'games/Astra/MiaAI-Experiences/073-cellar-notes/preview.jpg', icon: 'fas fa-palette', desc: 'Terroir / Tasting Notes — an AI-generated interactive experience.' },
-    { name: 'Orbit / A Little More Room', path: 'games/Astra/MiaAI-Experiences/074-orbit-budget/index.html', preview: 'games/Astra/MiaAI-Experiences/074-orbit-budget/preview.jpg', icon: 'fas fa-palette', desc: 'Orbit / A Little More Room — an AI-generated interactive experience.' },
-    { name: 'Weather, by You', path: 'games/Astra/MiaAI-Experiences/075-cloud-composer/index.html', preview: 'games/Astra/MiaAI-Experiences/075-cloud-composer/preview.jpg', icon: 'fas fa-palette', desc: 'Weather, by You — an AI-generated interactive experience.' },
-    { name: 'Atelier 04 — A house for quiet', path: 'games/Astra/MiaAI-Experiences/076-atelier-plan/index.html', preview: 'games/Astra/MiaAI-Experiences/076-atelier-plan/preview.jpg', icon: 'fas fa-palette', desc: 'Atelier 04 — A house for quiet — an AI-generated interactive experience.' },
-    { name: 'Tsugi / The Beauty of Repair', path: 'games/Astra/MiaAI-Experiences/077-golden-repair/index.html', preview: 'games/Astra/MiaAI-Experiences/077-golden-repair/preview.jpg', icon: 'fas fa-palette', desc: 'Tsugi / The Beauty of Repair — an AI-generated interactive experience.' },
-    { name: 'Midnight Picture House', path: 'games/Astra/MiaAI-Experiences/078-midnight-cinema/index.html', preview: 'games/Astra/MiaAI-Experiences/078-midnight-cinema/preview.jpg', icon: 'fas fa-palette', desc: 'Midnight Picture House — an AI-generated interactive experience.' },
-    { name: 'Isola — An atlas of elsewhere', path: 'games/Astra/MiaAI-Experiences/079-island-atlas/index.html', preview: 'games/Astra/MiaAI-Experiences/079-island-atlas/preview.jpg', icon: 'fas fa-palette', desc: 'Isola — An atlas of elsewhere — an AI-generated interactive experience.' },
-    { name: 'Forma — The hour object', path: 'games/Astra/MiaAI-Experiences/080-hour-object/index.html', preview: 'games/Astra/MiaAI-Experiences/080-hour-object/preview.jpg', icon: 'fas fa-palette', desc: 'Forma — The hour object — an AI-generated interactive experience.' },
-    { name: 'Chromatic Chapel', path: 'games/Astra/MiaAI-Experiences/081-chromatic-chapel/index.html', preview: 'games/Astra/MiaAI-Experiences/081-chromatic-chapel/preview.jpg', icon: 'fas fa-palette', desc: 'Chromatic Chapel — an AI-generated interactive experience.' },
-    { name: 'Clay / Form Studio', path: 'games/Astra/MiaAI-Experiences/082-clay-form/index.html', preview: 'games/Astra/MiaAI-Experiences/082-clay-form/preview.jpg', icon: 'fas fa-palette', desc: 'Clay / Form Studio — an AI-generated interactive experience.' },
-    { name: 'Letter Foundry — Type in motion', path: 'games/Astra/MiaAI-Experiences/083-letter-foundry/index.html', preview: 'games/Astra/MiaAI-Experiences/083-letter-foundry/preview.jpg', icon: 'fas fa-palette', desc: 'Letter Foundry — Type in motion — an AI-generated interactive experience.' },
-    { name: 'Ringworld / The Geometry of Saturn', path: 'games/Astra/MiaAI-Experiences/084-ring-world/index.html', preview: 'games/Astra/MiaAI-Experiences/084-ring-world/preview.jpg', icon: 'fas fa-palette', desc: 'Ringworld / The Geometry of Saturn — an AI-generated interactive experience.' },
-    { name: 'Nightjet — Somewhere by morning', path: 'games/Astra/MiaAI-Experiences/085-night-train/index.html', preview: 'games/Astra/MiaAI-Experiences/085-night-train/preview.jpg', icon: 'fas fa-palette', desc: 'Nightjet — Somewhere by morning — an AI-generated interactive experience.' },
-    { name: 'Woven Memory — Pattern studio', path: 'games/Astra/MiaAI-Experiences/086-woven-memory/index.html', preview: 'games/Astra/MiaAI-Experiences/086-woven-memory/preview.jpg', icon: 'fas fa-palette', desc: 'Woven Memory — Pattern studio — an AI-generated interactive experience.' },
-    { name: 'The Marble Room', path: 'games/Astra/MiaAI-Experiences/087-marble-room/index.html', preview: 'games/Astra/MiaAI-Experiences/087-marble-room/preview.jpg', icon: 'fas fa-palette', desc: 'The Marble Room — an AI-generated interactive experience.' },
-    { name: 'Kō / An Hour Without Edges', path: 'games/Astra/MiaAI-Experiences/088-incense-hour/index.html', preview: 'games/Astra/MiaAI-Experiences/088-incense-hour/preview.jpg', icon: 'fas fa-palette', desc: 'Kō / An Hour Without Edges — an AI-generated interactive experience.' },
-    { name: 'Side B — A listening room', path: 'games/Astra/MiaAI-Experiences/089-vinyl-evening/index.html', preview: 'games/Astra/MiaAI-Experiences/089-vinyl-evening/preview.jpg', icon: 'fas fa-palette', desc: 'Side B — A listening room — an AI-generated interactive experience.' },
-    { name: 'Glasshouse — Plant care journal', path: 'games/Astra/MiaAI-Experiences/090-glasshouse/index.html', preview: 'games/Astra/MiaAI-Experiences/090-glasshouse/preview.jpg', icon: 'fas fa-palette', desc: 'Glasshouse — Plant care journal — an AI-generated interactive experience.' },
-    { name: 'Between Mountains — Ink study', path: 'games/Astra/MiaAI-Experiences/091-ink-mountains/index.html', preview: 'games/Astra/MiaAI-Experiences/091-ink-mountains/preview.jpg', icon: 'fas fa-palette', desc: 'Between Mountains — Ink study — an AI-generated interactive experience.' },
-    { name: 'Aerogram / A Small Leap of Faith', path: 'games/Astra/MiaAI-Experiences/092-aerogram/index.html', preview: 'games/Astra/MiaAI-Experiences/092-aerogram/preview.jpg', icon: 'fas fa-palette', desc: 'Aerogram / A Small Leap of Faith — an AI-generated interactive experience.' },
-    { name: '093 Cellar Notes', path: 'games/Astra/MiaAI-Experiences/093-cellar-notes/index.html', preview: 'games/Astra/MiaAI-Experiences/093-cellar-notes/preview.jpg', icon: 'fas fa-palette', desc: '093 Cellar Notes — A private collection — an AI-generated interactive experience.' },
-    { name: 'Ribbon — A rehearsal in motion', path: 'games/Astra/MiaAI-Experiences/094-ribbon-rehearsal/index.html', preview: 'games/Astra/MiaAI-Experiences/094-ribbon-rehearsal/preview.jpg', icon: 'fas fa-palette', desc: 'Ribbon — A rehearsal in motion — an AI-generated interactive experience.' },
-    { name: 'Light Hour — A shadow study', path: 'games/Astra/MiaAI-Experiences/095-light-hour/index.html', preview: 'games/Astra/MiaAI-Experiences/095-light-hour/preview.jpg', icon: 'fas fa-palette', desc: 'Light Hour — A shadow study — an AI-generated interactive experience.' },
-    { name: 'Ferro / Invisible Forces', path: 'games/Astra/MiaAI-Experiences/096-magnetic-matter/index.html', preview: 'games/Astra/MiaAI-Experiences/096-magnetic-matter/preview.jpg', icon: 'fas fa-palette', desc: 'Ferro / Invisible Forces — an AI-generated interactive experience.' },
-    { name: 'A Small Oracle', path: 'games/Astra/MiaAI-Experiences/097-small-oracle/index.html', preview: 'games/Astra/MiaAI-Experiences/097-small-oracle/preview.jpg', icon: 'fas fa-palette', desc: 'A Small Oracle — an AI-generated interactive experience.' },
-    { name: 'Poolside — A little longer', path: 'games/Astra/MiaAI-Experiences/098-poolside-club/index.html', preview: 'games/Astra/MiaAI-Experiences/098-poolside-club/preview.jpg', icon: 'fas fa-palette', desc: 'Poolside — A little longer — an AI-generated interactive experience.' },
-    { name: 'Marginalia — A page for your thoughts', path: 'games/Astra/MiaAI-Experiences/099-marginalia/index.html', preview: 'games/Astra/MiaAI-Experiences/099-marginalia/preview.jpg', icon: 'fas fa-palette', desc: 'Marginalia — A page for your thoughts — an AI-generated interactive experience.' },
-    { name: 'Organica — Wave laboratory', path: 'games/Astra/MiaAI-Experiences/100-organic-wave-lab/index.html', preview: 'games/Astra/MiaAI-Experiences/100-organic-wave-lab/preview.jpg', icon: 'fas fa-palette', desc: 'Organica — Wave laboratory — an AI-generated interactive experience.' },
-];
 
 let currentCategory = 'all';
 let allGames = [];
@@ -875,7 +771,6 @@ const CATEGORY_EN = {
     'Memory': 'Memory',
     'Typing': 'Typing',
     'Casual': 'Casual',
-    'GenArt': 'Generative Art',
     'Adventure': 'Adventure'
 };
 
@@ -914,7 +809,6 @@ function initializeApp() {
     renderTodayPicks();
     renderNewArrivals();
     renderGames();
-    renderGenArtSection();
     renderHotGames();
     setupShuffle();
     bindEvents();
@@ -946,7 +840,6 @@ function fillCounts() {
         else if (key === 'categories') value = categoriesWithGames;
         else if (key === 'cat:all') value = total;
         else if (key.indexOf('cat:') === 0) value = byCat[key.slice(4)] || 0;
-        else if (key === 'genart') value = genArtExperiences.filter(Boolean).length;
         if (value !== null) el.textContent = value;
     });
 }
@@ -1229,9 +1122,6 @@ function createGameCard(game, index) {
 
     // 标签：AI生成、热门、新品、语言
     const tags = [];
-    if (game.category === 'GenArt') {
-        tags.push('<span class="game-tag tag-ai">AI</span>');
-    }
     if (game.hot) {
         tags.push('<span class="game-tag tag-hot">🔥 热门</span>');
     }
@@ -1293,7 +1183,6 @@ function getCategoryName(category) {
         'Memory': 'games.filter.memory',
         'Typing': 'games.filter.typing',
         'Casual': 'games.filter.casual',
-        'GenArt': 'games.filter.genart'
     };
     const key = i18nKeys[category];
     if (!key) return category;
@@ -1569,7 +1458,6 @@ function initHeroCanvas() {
 
 document.addEventListener('i18n:languageChanged', () => {
     renderGames(currentCategory, document.getElementById('searchInput').value);
-    renderGenArtSection(); // 底部生成艺术区块跟随语言重渲染
     renderTagCloud(); // 技术标签（HTML5/原生 JavaScript/即开即玩）跟随语言重渲染；玩法标签为中文关键词，不翻译
 });
 
@@ -1617,80 +1505,3 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
-
-
-// 底部「生成艺术体验」独立展示区：101 款 AI 生成交互体验，不参与玩法分类筛选与计数
-let genArtCurrentPage = 1;
-const GEN_ART_PAGE_SIZE = 24;
-let genArtLoading = false;
-
-function renderGenArtSection() {
-    const grid = document.getElementById('genartGrid');
-    if (!grid) return;
-
-    genArtCurrentPage = 1;
-    grid.innerHTML = '';
-
-    const firstPage = genArtExperiences.filter(Boolean).slice(0, GEN_ART_PAGE_SIZE);
-    firstPage.forEach((game, index) => {
-        const card = createGameCard({ ...game, category: 'GenArt' }, index);
-        grid.appendChild(card);
-    });
-
-    if (genArtExperiences.filter(Boolean).length > GEN_ART_PAGE_SIZE) {
-        addGenArtLoadMoreButton(grid);
-    }
-}
-
-function addGenArtLoadMoreButton(container) {
-    const oldBtn = document.getElementById('genArtLoadMoreBtn');
-    if (oldBtn) oldBtn.remove();
-
-    const remaining = genArtExperiences.filter(Boolean).length - genArtCurrentPage * GEN_ART_PAGE_SIZE;
-    if (remaining <= 0) return;
-
-    const label = window.i18n?.t('games.load_more') || '加载更多';
-    const btn = document.createElement('button');
-    btn.id = 'genArtLoadMoreBtn';
-    btn.className = 'load-more-btn';
-    btn.innerHTML = `<i class="fas fa-plus"></i> ${label} (${remaining})`;
-    btn.onclick = loadMoreGenArt;
-    container.appendChild(btn);
-}
-
-function loadMoreGenArt() {
-    if (genArtLoading) return;
-    genArtLoading = true;
-
-    const grid = document.getElementById('genartGrid');
-    const btn = document.getElementById('genArtLoadMoreBtn');
-    const loadingLabel = window.i18n?.t('games.loading') || '加载中...';
-    if (btn) {
-        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${loadingLabel}`;
-        btn.disabled = true;
-    }
-
-    // 与主目录一致：轻微延迟避免卡顿
-    setTimeout(() => {
-        genArtCurrentPage++;
-        const start = (genArtCurrentPage - 1) * GEN_ART_PAGE_SIZE;
-        const end = start + GEN_ART_PAGE_SIZE;
-        const nextPage = genArtExperiences.filter(Boolean).slice(start, end);
-
-        nextPage.forEach((game, index) => {
-            const card = createGameCard({ ...game, category: 'GenArt' }, start + index);
-            grid.insertBefore(card, btn);
-        });
-
-        const remaining = genArtExperiences.filter(Boolean).length - genArtCurrentPage * GEN_ART_PAGE_SIZE;
-        if (remaining > 0) {
-            const label = window.i18n?.t('games.load_more') || '加载更多';
-            btn.innerHTML = `<i class="fas fa-plus"></i> ${label} (${remaining})`;
-            btn.disabled = false;
-        } else {
-            btn.remove();
-        }
-
-        genArtLoading = false;
-    }, 100);
-}

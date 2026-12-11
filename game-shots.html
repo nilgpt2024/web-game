@@ -151,21 +151,18 @@ button{font:inherit;color:inherit}
 (function(){
   "use strict";
 
-  // ---------- 1. catalog: reuse gamesData + genArtExperiences from script.js ----------
+  // ---------- 1. catalog: reuse gamesData from script.js ----------
   const list = [];
   const seen = new Set();
   function push(g, category){
     if(!g || !g.path || seen.has(g.path)) return;
     seen.add(g.path);
-    list.push(Object.assign({}, g, { category: category || 'GenArt' }));
+    list.push(Object.assign({}, g, { category: category || 'Casual' }));
   }
   if (typeof gamesData !== 'undefined') {
     Object.keys(gamesData).forEach(function(cat){
       gamesData[cat].forEach(function(g){ push(g, cat); });
     });
-  }
-  if (typeof genArtExperiences !== 'undefined') {
-    genArtExperiences.forEach(function(g){ push(g, 'GenArt'); });
   }
   // local (self-hosted) games first, then hot, then new arrivals, then most recently added
   list.sort(function(a,b){
@@ -205,7 +202,7 @@ button{font:inherit;color:inherit}
   }
 
   const catLabel = { Puzzle:'Puzzle', Action:'Action', Arcade:'Arcade', Board:'Board', Memory:'Memory',
-    Typing:'Typing', Adventure:'Adventure', Casual:'Casual', GenArt:'Generative Art' };
+    Typing:'Typing', Adventure:'Adventure', Casual:'Casual' };
 
   // ---------- 2. card build (lazy: only active + neighbors) ----------
   const cards = new Array(total).fill(null);

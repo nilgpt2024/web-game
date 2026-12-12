@@ -877,11 +877,11 @@ const GAME_TRANSLATIONS = {
     document.querySelectorAll('.lang-btn').forEach(function (btn) {
       var code = btn.getAttribute('data-lang') === 'zh-CN' ? 'zh-CN' : 'en';
       var flag = btn.querySelector('.lang-flag');
-      if (!flag || flag.getAttribute('data-svg') === code) return;
-      flag.innerHTML = FLAG_SVG[code];
-      flag.setAttribute('data-svg', code);
+      if (flag) flag.remove();
+      if (btn.getAttribute('data-text') === code) return;
+      btn.setAttribute('data-text', code);
       var txt = btn.querySelector('.lang-text');
-      if (txt) txt.textContent = code === 'zh-CN' ? '中' : 'EN';
+      if (txt) txt.textContent = code === 'zh-CN' ? 'CN' : 'EN';
       if (!btn.getAttribute('aria-label')) btn.setAttribute('aria-label', code === 'zh-CN' ? '切换中文' : 'Switch to English');
     });
   }

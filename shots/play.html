@@ -466,7 +466,9 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   setTimeout(probeStat, 1500);
 
   // ---------- 帧加载 ----------
+  var t0 = Date.now();
   frame.onload = function(){
+    try{ parent.postMessage({source:'shot-player', type:'ready', ms: Date.now() - t0, key: q}, '*'); }catch(e){}
     splash.classList.remove('hide');
     splash.textContent = 'Loading…';
     // 同源即可注入；加载完成后再等一帧让游戏初始化
@@ -482,14 +484,18 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   function bindPad(){
     pad.querySelectorAll('.pad-key').forEach(function(btn){
       var code = btn.dataset.key, pressed = false;
+      var timer = null;
       function down(e){
         e.preventDefault(); e.stopPropagation();
         if (pressed) return; pressed = true;
         post('key', {code: code, down: true});
         if (navigator.vibrate) navigator.vibrate(8);
+        if (timer) clearInterval(timer);
+        timer = setInterval(function(){ if (!pressed) return; post('key', {code: code, down: true}); }, 110);
       }
       function up(e){
         if (e) { e.preventDefault(); e.stopPropagation(); }
+        if (timer) { clearInterval(timer); timer = null; }
         if (!pressed) return; pressed = false;
         post('key', {code: code, down: false});
       }

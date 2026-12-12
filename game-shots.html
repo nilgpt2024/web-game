@@ -227,7 +227,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     qs.set('g', 'games/' + key);
     qs.set('embed', '1');
     if (m.entry === 'play') qs.set('entry', 'play');
-    if (m.pad || m.touch === 0) qs.set('pad', '1');
+    if (m.pad || m.touch === 0 || m.kbd) qs.set('pad', '1');
     if (m.tilt) qs.set('tilt', '1');
     return '/shots/play.html?' + qs.toString();
   }
@@ -496,6 +496,9 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       showChrome();
     }
     // 游戏内分数/关卡
+    if (d.source === 'shot-player' && d.type === 'ready'){
+      rememberSpeed(cleanDir(d.key || ''), d.ms);
+    }
     if (d.source === 'shot-player' && d.type === 'stat'){
       const el = cards[current];
       if (el && el.querySelector('.shot-frame') && e.source === el.querySelector('.shot-frame').contentWindow) applyStat(d);
@@ -508,6 +511,17 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   });
 
   // ---------- 6. 横屏游戏剔除 ----------
+  function storedSpeed(){
+    try{ return JSON.parse(localStorage.getItem('shots:speed') || '{}'); }catch(err){ return {}; }
+  }
+  function rememberSpeed(key, ms){
+    if (!key || !ms || ms <= 0) return;
+    try{
+      var sp = storedSpeed();
+      sp[key] = sp[key] ? Math.min(sp[key], Math.round(ms)) : Math.round(ms);
+      localStorage.setItem('shots:speed', JSON.stringify(sp));
+    }catch(e){}
+  }
   function storedLand(bucket){
     try{ return JSON.parse(localStorage.getItem(bucket || 'shots:land') || '[]'); }catch(err){ return []; }
   }
@@ -547,9 +561,19 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       });
     }catch(e){}
     try{
+      const speed = storedSpeed();
       feedList.sort(function(a,b){
-        const ma = metaOf(a.path), mb = metaOf(b.path);
-        return ((mb && mb.shot) ? 1 : 0) - ((ma && ma.shot) ? 1 : 0);
+        const ma = metaOf(a.path) || {}, mb = metaOf(b.path) || {};
+        const ka = cleanDir(a.path), kb = cleanDir(b.path);
+        // 实测加载快的排前（有实测数据的优先于没测过的）
+        const sa = speed[ka], sb = speed[kb];
+        if (sa && !sb) return -1;
+        if (sb && !sa) return 1;
+        if (sa && sb && Math.abs(sa - sb) > 250) return sa - sb;
+        // 未实测时用静态体积估：越小越快（差 1KB 以上就换位，避免抖动）
+        const wa = ma.w == null ? 9999 : ma.w, wb = mb.w == null ? 9999 : mb.w;
+        if (Math.abs(wa - wb) >= 1) return wa - wb;
+        return ((mb.shot) ? 1 : 0) - ((ma.shot) ? 1 : 0);
       });
     }catch(e){}
     total = feedList.length;

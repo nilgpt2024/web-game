@@ -585,6 +585,44 @@ class I18n {
     }
 }
 
+
+// 语言切换器图标化：用矢量国旗替代 emoji（Windows/部分安卓上 emoji 国旗会退化成 CN/US 文字）
+(function () {
+  var FLAG_SVG = {
+    'zh-CN': '<svg viewBox="0 0 30 20" width="18" height="12" style="display:block" aria-hidden="true">'
+      + '<rect width="30" height="20" fill="#DE2910"/>'
+      + '<path d="M6 4.6l.85 2.6 2.75.02-2.2 1.62.82 2.6-2.22-1.6-2.22 1.6.82-2.6-2.2-1.62 2.75-.02z" fill="#FFDE00"/>'
+      + '<circle cx="11.6" cy="3.4" r=".8" fill="#FFDE00"/><circle cx="13.4" cy="5.2" r=".8" fill="#FFDE00"/>'
+      + '<circle cx="13.4" cy="7.6" r=".8" fill="#FFDE00"/><circle cx="11.6" cy="9.4" r=".8" fill="#FFDE00"/></svg>',
+    'en': '<svg viewBox="0 0 30 20" width="18" height="12" style="display:block" aria-hidden="true">'
+      + '<rect width="30" height="20" fill="#fff"/>'
+      + '<g fill="#B22234"><rect y="0" width="30" height="1.54"/><rect y="3.08" width="30" height="1.54"/>'
+      + '<rect y="6.16" width="30" height="1.54"/><rect y="9.24" width="30" height="1.54"/>'
+      + '<rect y="12.32" width="30" height="1.54"/><rect y="15.4" width="30" height="1.54"/></g>'
+      + '<rect width="13" height="10.77" fill="#3C3B6E"/>'
+      + '<g fill="#fff"><circle cx="2.2" cy="2.2" r=".55"/><circle cx="5.2" cy="2.2" r=".55"/><circle cx="8.2" cy="2.2" r=".55"/>'
+      + '<circle cx="11.2" cy="2.2" r=".55"/><circle cx="3.7" cy="4.4" r=".55"/><circle cx="6.7" cy="4.4" r=".55"/>'
+      + '<circle cx="9.7" cy="4.4" r=".55"/><circle cx="2.2" cy="6.6" r=".55"/><circle cx="5.2" cy="6.6" r=".55"/>'
+      + '<circle cx="8.2" cy="6.6" r=".55"/><circle cx="11.2" cy="6.6" r=".55"/><circle cx="3.7" cy="8.8" r=".55"/>'
+      + '<circle cx="6.7" cy="8.8" r=".55"/><circle cx="9.7" cy="8.8" r=".55"/></g></svg>'
+  };
+  window.decorateLangFlags = function () {
+    document.querySelectorAll('.lang-btn').forEach(function (btn) {
+      var code = btn.getAttribute('data-lang') === 'zh-CN' ? 'zh-CN' : 'en';
+      var flag = btn.querySelector('.lang-flag');
+      if (!flag || flag.getAttribute('data-svg') === code) return;
+      flag.innerHTML = FLAG_SVG[code];
+      flag.setAttribute('data-svg', code);
+      var txt = btn.querySelector('.lang-text');
+      if (txt) txt.textContent = code === 'zh-CN' ? '中' : 'EN';
+      if (!btn.getAttribute('aria-label')) btn.setAttribute('aria-label', code === 'zh-CN' ? '切换中文' : 'Switch to English');
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', decorateLangFlags);
+  else decorateLangFlags();
+  setTimeout(decorateLangFlags, 300);
+})();
+
 const i18n = new I18n();
 window.i18n = i18n; // Expose to global scope for other scripts
-document.addEventListener('DOMContentLoaded', () => i18n.init());
+document.addEventListener('DOMContentLoaded', () => { i18n.init(); decorateLangFlags(); });

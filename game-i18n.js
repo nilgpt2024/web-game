@@ -847,9 +847,48 @@ const GAME_TRANSLATIONS = {
       '.lang-btn.active{background:#7C6CFF!important;color:#fff!important}',
       '.lang-btn:hover{background:rgba(255,255,255,.12)!important}',
       '.lang-flag{font-size:12px!important;line-height:1!important}',
-      '.lang-text{font-size:11px!important;line-height:1!important}'
+      '.lang-text{font-size:10px!important;line-height:1!important;opacity:.85!important}',
+      '.lang-btn{width:auto!important;min-width:34px!important;padding:0 6px!important}',
+      '.lang-flag svg{width:16px!important;height:11px!important}'
     ].join('');
     (document.head || document.documentElement).appendChild(st);
+
+  // 语言切换器：用矢量国旗图标替代 emoji（Windows/部分安卓上 emoji 国旗会显示成 CN/US 文字）
+  var FLAG_SVG = {
+    'zh-CN': '<svg viewBox="0 0 30 20" width="18" height="12" style="display:block" aria-hidden="true">'
+      + '<rect width="30" height="20" fill="#DE2910"/>'
+      + '<path d="M6 4.6l.85 2.6 2.75.02-2.2 1.62.82 2.6-2.22-1.6-2.22 1.6.82-2.6-2.2-1.62 2.75-.02z" fill="#FFDE00"/>'
+      + '<circle cx="11.6" cy="3.4" r=".8" fill="#FFDE00"/><circle cx="13.4" cy="5.2" r=".8" fill="#FFDE00"/>'
+      + '<circle cx="13.4" cy="7.6" r=".8" fill="#FFDE00"/><circle cx="11.6" cy="9.4" r=".8" fill="#FFDE00"/>'
+      + '</svg>',
+    'en': '<svg viewBox="0 0 30 20" width="18" height="12" style="display:block" aria-hidden="true">'
+      + '<rect width="30" height="20" fill="#fff"/>'
+      + '<g fill="#B22234"><rect y="0" width="30" height="1.54"/><rect y="3.08" width="30" height="1.54"/>'
+      + '<rect y="6.16" width="30" height="1.54"/><rect y="9.24" width="30" height="1.54"/>'
+      + '<rect y="12.32" width="30" height="1.54"/><rect y="15.4" width="30" height="1.54"/></g>'
+      + '<rect width="13" height="10.77" fill="#3C3B6E"/>'
+      + '<g fill="#fff"><circle cx="2.2" cy="2.2" r=".55"/><circle cx="5.2" cy="2.2" r=".55"/><circle cx="8.2" cy="2.2" r=".55"/>'
+      + '<circle cx="11.2" cy="2.2" r=".55"/><circle cx="3.7" cy="4.4" r=".55"/><circle cx="6.7" cy="4.4" r=".55"/>'
+      + '<circle cx="9.7" cy="4.4" r=".55"/><circle cx="2.2" cy="6.6" r=".55"/><circle cx="5.2" cy="6.6" r=".55"/>'
+      + '<circle cx="8.2" cy="6.6" r=".55"/><circle cx="11.2" cy="6.6" r=".55"/><circle cx="3.7" cy="8.8" r=".55"/>'
+      + '<circle cx="6.7" cy="8.8" r=".55"/><circle cx="9.7" cy="8.8" r=".55"/></g></svg>'
+  };
+  function decorateLangFlags() {
+    document.querySelectorAll('.lang-btn').forEach(function (btn) {
+      var code = btn.getAttribute('data-lang') === 'zh-CN' ? 'zh-CN' : 'en';
+      var flag = btn.querySelector('.lang-flag');
+      if (!flag || flag.getAttribute('data-svg') === code) return;
+      flag.innerHTML = FLAG_SVG[code];
+      flag.setAttribute('data-svg', code);
+      var txt = btn.querySelector('.lang-text');
+      if (txt) txt.textContent = code === 'zh-CN' ? '中' : 'EN';
+      if (!btn.getAttribute('aria-label')) btn.setAttribute('aria-label', code === 'zh-CN' ? '切换中文' : 'Switch to English');
+    });
+  }
+
+    decorateLangFlags();
+    setTimeout(decorateLangFlags, 300);
+    document.addEventListener('DOMContentLoaded', decorateLangFlags);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
   else inject();

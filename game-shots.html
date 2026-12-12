@@ -565,15 +565,16 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       feedList.sort(function(a,b){
         const ma = metaOf(a.path) || {}, mb = metaOf(b.path) || {};
         const ka = cleanDir(a.path), kb = cleanDir(b.path);
+        // 先保证是可玩的游戏（跑满分=1），再在这个池子里按加载快慢排
+        if ((ma.shot ? 1 : 0) !== (mb.shot ? 1 : 0)) return (mb.shot ? 1 : 0) - (ma.shot ? 1 : 0);
         // 实测加载快的排前（有实测数据的优先于没测过的）
         const sa = speed[ka], sb = speed[kb];
         if (sa && !sb) return -1;
         if (sb && !sa) return 1;
         if (sa && sb && Math.abs(sa - sb) > 250) return sa - sb;
-        // 未实测时用静态体积估：越小越快（差 1KB 以上就换位，避免抖动）
+        // 未实测时用静态体积估：越小越快
         const wa = ma.w == null ? 9999 : ma.w, wb = mb.w == null ? 9999 : mb.w;
-        if (Math.abs(wa - wb) >= 1) return wa - wb;
-        return ((mb.shot) ? 1 : 0) - ((ma.shot) ? 1 : 0);
+        return wa - wb;
       });
     }catch(e){}
     total = feedList.length;

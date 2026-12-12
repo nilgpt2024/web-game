@@ -339,10 +339,26 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     if (d.level != null) levelChip.textContent = '🎯 ' + d.level;
   }
 
+  // 已加载游戏的短期缓存：来回滑时直接复用，不再重新加载
+  var KEEP = (navigator.deviceMemory && navigator.deviceMemory >= 4) ? 3 : 2;
+  var liveLru = [];
+  function markLive(i){
+    liveLru = liveLru.filter(function(x){ return x !== i; });
+    liveLru.unshift(i);
+    while (liveLru.length > KEEP){
+      var j = liveLru.pop();
+      var el = cards[j];
+      if (!el) continue;
+      var f = frameOf(el);
+      if (f && f.src && f.src !== 'about:blank') f.src = 'about:blank';
+    }
+  }
+
   function activate(i){
     if (i === current) return;
     current = i;
     for (let k = i-1; k <= i+1; k++) if (k >= 0 && k < total) buildCard(k);
+    markLive(i);
 
     cards.forEach(function(el, idx){
       if (!el) return;
@@ -355,10 +371,14 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
           frame.onload = function(){ kickFrame(frame); };
           frame.src = playUrl(feedList[idx].path);
         } else {
-          kickFrame(frame);
+          // 复用已加载的页面：恢复渲染循环并把焦点交还，不再重放 start，避免重开一局
+          try{ frame.contentWindow.postMessage({ type:'resume', source:'game-shots' }, '*'); frame.contentWindow.focus(); }catch(e){}
         }
+      } else if (liveLru.indexOf(idx) >= 0) {
+        // 在缓存窗口内：保留页面但暂停渲染循环，避免后台多局同时占用 CPU
+        try{ frame.contentWindow.postMessage({ type:'pause', source:'game-shots' }, '*'); }catch(e){}
       } else {
-        // 只保留当前这一局在跑，其余全部清空，避免多局同时占用 CPU/GPU
+        // 超出缓存窗口的老游戏才清空，避免多局同时占用 CPU/GPU
         if (frame.src && frame.src !== 'about:blank') frame.src = 'about:blank';
       }
     });

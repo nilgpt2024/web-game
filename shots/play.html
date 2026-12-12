@@ -133,6 +133,11 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '(function(){',
     '  if (window.__shotAdapter) return; window.__shotAdapter = 1;',
     '  var doc = document, win = window;',
+    '  var __raf = win.requestAnimationFrame ? win.requestAnimationFrame.bind(win) : null;',
+    '  win.__paused = false;',
+    '  win.addEventListener("message", function(e){ var d=e.data||{}; if(!d || d.source!=="game-shots") return;',
+    '    if(d.type==="pause"){ win.__paused = true; } else if(d.type==="resume"){ win.__paused = false; } });',
+    '  if (__raf) { win.requestAnimationFrame = function(cb){ return win.__paused ? 0 : __raf(cb); }; }',
     '  function mainCanvas(){',
     '    var cs = [].slice.call(doc.querySelectorAll("canvas"));',
     '    if (!cs.length) return null;',
@@ -431,6 +436,14 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     var msg = Object.assign({type: type, source: 'shot-player'}, extra || {});
     try{ gameWin.postMessage(msg, '*'); }catch(e){}
   }
+
+  // 父层（game-shots）发来的暂停/恢复，透传给内层游戏，让非当前卡片停止渲染
+  window.addEventListener('message', function(e){
+    var d = e.data || {};
+    if (!d || d.source !== 'game-shots') return;
+    if (d.type !== 'pause' && d.type !== 'resume') return;
+    try{ if (gameWin) gameWin.postMessage({ type: d.type, source: 'game-shots' }, '*'); }catch(err){}
+  });
 
   function applyFit(){ post('fit'); }
 

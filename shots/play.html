@@ -27,17 +27,32 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
 /* 虚拟手柄：仅键盘类游戏显示 */
 #pad{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
 #pad.on{display:block}
+#dpad{position:absolute;left:10px;bottom:calc(64px + var(--safe-b));width:174px;height:174px;pointer-events:none}
+#abpad{position:absolute;right:10px;bottom:calc(74px + var(--safe-b));width:146px;height:128px;pointer-events:none}
 .pad-key{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;
-  width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.10);
-  border:1px solid rgba(255,255,255,.28);color:#fff;font-size:22px;font-weight:700;
-  backdrop-filter:blur(6px);user-select:none}
-.pad-key:active{background:rgba(124,108,255,.55);transform:scale(.95)}
-.k-left{left:14px;bottom:calc(96px + var(--safe-b))}
-.k-right{left:92px;bottom:calc(96px + var(--safe-b))}
-.k-up{left:53px;bottom:calc(172px + var(--safe-b));width:56px;height:56px}
-.k-down{left:53px;bottom:calc(30px + var(--safe-b));width:56px;height:56px}
-.k-a{right:16px;bottom:calc(60px + var(--safe-b));width:72px;height:72px;background:rgba(124,108,255,.35);border-color:rgba(124,108,255,.6)}
-.k-b{right:96px;bottom:calc(30px + var(--safe-b));width:56px;height:56px}
+  width:54px;height:54px;padding:0;border-radius:16px;color:#f4f2ff;
+  background:linear-gradient(180deg,rgba(255,255,255,.19),rgba(255,255,255,.055));
+  border:1px solid rgba(255,255,255,.30);
+  box-shadow:0 6px 16px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.28);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+  transition:transform .08s ease,background .12s ease,box-shadow .12s ease}
+.pad-key svg{width:20px;height:20px;display:block;opacity:.92}
+.pad-key:active,.pad-key.pressed{
+  transform:scale(.92);
+  background:linear-gradient(180deg,rgba(148,132,255,.85),rgba(108,92,240,.72));
+  border-color:rgba(255,255,255,.55);
+  box-shadow:0 0 0 3px rgba(124,108,255,.22),0 8px 22px rgba(80,60,220,.45),inset 0 1px 0 rgba(255,255,255,.45)}
+.k-up{left:60px;top:0}
+.k-left{left:0;top:60px}
+.k-right{right:0;top:60px}
+.k-down{left:60px;bottom:0}
+.k-a,.k-b{width:64px;height:64px;border-radius:50%;font-size:20px;font-weight:800;letter-spacing:.5px}
+.k-a{right:0;bottom:0;background:linear-gradient(180deg,#9a8cff,#6b5cf0);border-color:rgba(190,180,255,.75)}
+.k-b{left:0;top:0;background:linear-gradient(180deg,#5fd3c0,#2ba98f);border-color:rgba(150,240,225,.7);width:58px;height:58px;font-size:18px;color:#eafffa}
+.k-a:active,.k-b:active{transform:scale(.92);filter:brightness(1.08)}
+.pad-label{position:absolute;left:0;right:0;bottom:-16px;text-align:center;font-size:10px;letter-spacing:1.5px;
+  color:rgba(255,255,255,.45);font-weight:600;pointer-events:none}
 
 /* 顶部小工具 */
 #tools{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:12;display:flex;gap:6px}
@@ -53,12 +68,16 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
 <div id="stage"><iframe id="frame" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope" allowfullscreen></iframe></div>
 <div id="splash">Loading…</div>
 <div id="pad">
-  <button class="pad-key k-left" data-key="ArrowLeft">◀</button>
-  <button class="pad-key k-right" data-key="ArrowRight">▶</button>
-  <button class="pad-key k-up" data-key="ArrowUp">▲</button>
-  <button class="pad-key k-down" data-key="ArrowDown">▼</button>
-  <button class="pad-key k-a" data-key="Space">A</button>
-  <button class="pad-key k-b" data-key="KeyZ">B</button>
+  <div id="dpad">
+    <button class="pad-key k-up" data-key="ArrowUp" aria-label="上"><svg viewBox="0 0 24 24" fill="none"><path d="M5 15l7-7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="pad-key k-left" data-key="ArrowLeft" aria-label="左"><svg viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="pad-key k-right" data-key="ArrowRight" aria-label="右"><svg viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="pad-key k-down" data-key="ArrowDown" aria-label="下"><svg viewBox="0 0 24 24" fill="none"><path d="M5 9l7 7 7-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="abpad">
+    <button class="pad-key k-b" data-key="KeyZ" aria-label="B">B</button>
+    <button class="pad-key k-a" data-key="Space" aria-label="A">A</button>
+  </div>
 </div>
 <div id="tools">
   <button class="tool" id="padBtn" title="Show touch controls">🎮</button>

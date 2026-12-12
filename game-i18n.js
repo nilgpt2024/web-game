@@ -258,6 +258,7 @@ const GAME_TRANSLATIONS = {
                 playAgain: '再玩一次',
                 mainMenu: '主菜单'
             },
+                'Tower-Blocks': {
                 title: 'Tower Blocks Game',
                 floors: '楼层',
                 highScore: '最高: ',
@@ -670,6 +671,7 @@ const GAME_TRANSLATIONS = {
                 playAgain: 'PLAY AGAIN',
                 mainMenu: 'MAIN MENU'
             },
+                'Tower-Blocks': {
                 title: 'Tower Blocks Game',
                 floors: 'Floors',
                 highScore: 'Best: ',
@@ -826,6 +828,33 @@ const GAME_TRANSLATIONS = {
     }
 };
 
+
+// ---- 语言切换器：统一改成紧凑小胶囊（覆盖各游戏页各自的大白条样式）----
+(function () {
+  function inject() {
+    if (document.getElementById('lang-switcher-compact')) return;
+    var st = document.createElement('style');
+    st.id = 'lang-switcher-compact';
+    st.textContent = [
+      '.lang-switcher{display:inline-flex!important;align-items:center!important;gap:2px!important;',
+      'padding:2px!important;height:auto!important;width:auto!important;max-width:104px!important;',
+      'border-radius:12px!important;background:rgba(15,23,42,.66)!important;',
+      'border:1px solid rgba(255,255,255,.18)!important;box-shadow:none!important;backdrop-filter:blur(8px)!important}',
+      '.lang-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;',
+      'height:22px!important;min-width:0!important;padding:0 7px!important;margin:0!important;border:0!important;',
+      'border-radius:10px!important;background:transparent!important;color:#cfc9e2!important;',
+      'font-size:11px!important;line-height:22px!important;font-weight:600!important;cursor:pointer!important}',
+      '.lang-btn.active{background:#7C6CFF!important;color:#fff!important}',
+      '.lang-btn:hover{background:rgba(255,255,255,.12)!important}',
+      '.lang-flag{font-size:12px!important;line-height:1!important}',
+      '.lang-text{font-size:11px!important;line-height:1!important}'
+    ].join('');
+    (document.head || document.documentElement).appendChild(st);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
+  else inject();
+})();
+
 class GameI18n {
     constructor(options = {}) {
         const urlLang = new URLSearchParams(window.location.search).get('lang');
@@ -918,3 +947,71 @@ class GameI18n {
         this.bindEvents();
     }
 }
+
+// ---- 补齐三个样板游戏页缺失的文案键（语言切换后才有内容可切）----
+(function () {
+  var EXTRA = {
+    'zh-CN': {
+      ui: { score: '分数', highScore: '最高分', health: '生命', startGame: '开始游戏', difficultyRamp: '难度递增' },
+      'specific': {
+        'Pirate-Raid': {
+          title: '海盗突袭',
+          desc: '驾驶小艇在海上作战，击沉敌船并击败关底首领。',
+          feature1: '分波推进', feature2: '舰炮升级', feature3: '首领战',
+          keyboard: '键盘：WASD 移动，鼠标瞄准射击',
+          touch: '触屏：左侧摇杆移动，右侧按钮射击',
+          speed: '节奏会越来越快'
+        },
+        'MountBlade': { attack: '攻击', sprint: '冲刺' },
+        'Sokoban': { title: '推箱子' }
+      },
+      sokoban: {
+        allComplete: '全部通关', allCompleteMsg: '你已通关所有关卡，试着用更少步数完成吧！',
+        backToFirst: '回到第一关', bestRecord: '最佳记录', closeLevelSelect: '关闭选关',
+        remainingBoxes: '剩余箱子', replay: '重玩',
+        ruleControls: '操作方式', ruleGoal: '游戏目标', ruleMobile: '手机操作',
+        rulePush1: '只能推，不能拉', rulePush2: '一次只能推动一个箱子', rulePush3: '把箱子推到目标点即过关',
+        rulePushTitle: '推箱子规则', selectLevel: '选择关卡', steps: '步数',
+        tip1: '先想好路线再动手', tip2: '别把箱子推进死角', tip3: '走错了就用撤销重来',
+        undo: '撤销', victoryMsg: '过关！'
+      }
+    },
+    'en': {
+      ui: { score: 'Score', highScore: 'Best', health: 'Health', startGame: 'Start Game', difficultyRamp: 'Difficulty ramps up' },
+      'specific': {
+        'Pirate-Raid': {
+          title: 'Pirate Raid',
+          desc: 'Sail the seas, sink enemy ships and beat the boss at the end of each run.',
+          feature1: 'Wave progression', feature2: 'Cannon upgrades', feature3: 'Boss fights',
+          keyboard: 'Keyboard: WASD to move, mouse to aim and fire',
+          touch: 'Touch: left stick to move, buttons to fire',
+          speed: 'The pace keeps speeding up'
+        },
+        'MountBlade': { attack: 'Attack', sprint: 'Sprint' },
+        'Sokoban': { title: 'Sokoban' }
+      },
+      sokoban: {
+        allComplete: 'All Levels Cleared', allCompleteMsg: 'You cleared every level. Now try it in fewer moves!',
+        backToFirst: 'Back to Level 1', bestRecord: 'Best Record', closeLevelSelect: 'Close Level Select',
+        remainingBoxes: 'Boxes Left', replay: 'Replay',
+        ruleControls: 'Controls', ruleGoal: 'Goal', ruleMobile: 'On Mobile',
+        rulePush1: 'Push only, never pull', rulePush2: 'One box at a time', rulePush3: 'Put every box on a target to clear the level',
+        rulePushTitle: 'Sokoban Rules', selectLevel: 'Select Level', steps: 'Moves',
+        tip1: 'Plan the route before you move', tip2: "Don't push boxes into corners", tip3: 'Use undo to retry',
+        undo: 'Undo', victoryMsg: 'Level cleared!'
+      }
+    }
+  };
+  function merge(dst, src) {
+    Object.keys(src).forEach(function (k) {
+      if (src[k] && typeof src[k] === 'object' && !Array.isArray(src[k])) {
+        dst[k] = dst[k] || {};
+        merge(dst[k], src[k]);
+      } else {
+        dst[k] = src[k];
+      }
+    });
+  }
+  merge(GAME_TRANSLATIONS['zh-CN'], EXTRA['zh-CN']);
+  merge(GAME_TRANSLATIONS['en'], EXTRA['en']);
+})();

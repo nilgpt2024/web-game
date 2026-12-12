@@ -38,6 +38,7 @@
 </script>
 <style>
 :root{
+  --hat-h:50px;
   --bg:#0d0b0f; --panel:#17141f; --text:#f2eef9; --muted:#b9b2cf;
   --accent:#7C6CFF; --accent-2:#5B4FE0; --line:rgba(255,255,255,.10);
   --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
@@ -52,7 +53,7 @@ button{font:inherit;color:inherit}
 #feed::-webkit-scrollbar{display:none}
 
 .shot{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
-.shot-stage{position:absolute;inset:0}
+.shot-stage{position:absolute;inset:var(--hat-h) 0 0 0}
 .shot-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .shot-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .35s}
 .shot.active .shot-poster{opacity:0;pointer-events:none}
@@ -79,16 +80,24 @@ button{font:inherit;color:inherit}
 .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
 .btn-ghost{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--text)}
 
-/* top bar */
-.topbar{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
-  padding:calc(10px + var(--safe-top)) 16px 10px;
-  background:linear-gradient(to bottom,rgba(6,5,10,.72),transparent);pointer-events:none}
+/* top hat：常驻，像短剧播放器顶部条 */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:25;height:var(--hat-h);
+  padding:calc(6px + var(--safe-top)) 12px 0;
+  background:linear-gradient(to bottom,rgba(6,5,10,.86) 0%,rgba(6,5,10,.55) 68%,transparent 100%);
+  pointer-events:none}
 .topbar a,.topbar button{pointer-events:auto}
-.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
-.brand .logo{font-size:18px}
-.topbar-right{display:flex;align-items:center;gap:8px}
-.count{font-size:12px;color:var(--muted);font-weight:600}
-.icon-btn{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.hat-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hat-left{display:flex;align-items:center;gap:8px;min-width:0}
+.hat-back{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.09);border:1px solid var(--line);font-size:15px}
+.brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;color:#cfc8e4;white-space:nowrap}
+.hat-stats{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden}
+.hat-chip{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:999px;
+  background:rgba(255,255,255,.10);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:#efeaf9;white-space:nowrap}
+.hat-chip.score{color:#ffd9a0;border-color:rgba(255,180,80,.35);background:rgba(255,160,40,.12)}
+.hat-chip.level{color:#bfe9ff;border-color:rgba(90,190,255,.35);background:rgba(70,170,255,.12)}
+.hat-progress{height:2px;margin:7px 0 0;background:rgba(255,255,255,.10);border-radius:2px;overflow:hidden}
+.hat-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#9b8bff);transition:width .3s}
 
 /* side rail */
 .rail{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:14px}
@@ -110,7 +119,6 @@ button{font:inherit;color:inherit}
 
 /* noscript / seo footer copy */
 .seo-copy{display:none}
-body.chrome-hidden .topbar,
 body.chrome-hidden .rail,
 body.chrome-hidden .hint,
 body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
@@ -126,11 +134,18 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
 
 <body>
 <header class="topbar">
-  <a class="brand" href="/"><span class="logo">🎮</span><span>AIGameHub · Shots</span></a>
-  <div class="topbar-right">
-    <span class="count" id="countLabel"></span>
-    <a class="icon-btn" href="/#directory" aria-label="Directory" title="All games">☰</a>
+  <div class="hat-row">
+    <div class="hat-left">
+      <a class="hat-back" href="/" aria-label="Back to directory">←</a>
+      <span class="brand">🎮 Game Shots</span>
+    </div>
+    <div class="hat-stats">
+      <span class="hat-chip" id="idxChip">1 / 1</span>
+      <span class="hat-chip score" id="scoreChip">🏆 —</span>
+      <span class="hat-chip level" id="levelChip">🎯 —</span>
+    </div>
   </div>
+  <div class="hat-progress"><i id="progFill"></i></div>
 </header>
 
 <main id="feed" aria-label="Game Shots feed"></main>
@@ -182,7 +197,10 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   });
 
   const feed = document.getElementById('feed');
-  const countLabel = document.getElementById('countLabel');
+  const idxChip = document.getElementById('idxChip');
+  const scoreChip = document.getElementById('scoreChip');
+  const levelChip = document.getElementById('levelChip');
+  const progFill = document.getElementById('progFill');
   const dotsEl = document.getElementById('dots');
   const prevBtn = document.getElementById('prevBtn');
   const nextBtn = document.getElementById('nextBtn');
@@ -209,7 +227,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     qs.set('g', 'games/' + key);
     qs.set('embed', '1');
     if (m.entry === 'play') qs.set('entry', 'play');
-    if (m.pad) qs.set('pad', '1');
+    if (m.pad || m.touch === 0) qs.set('pad', '1');
     if (m.tilt) qs.set('tilt', '1');
     return '/shots/play.html?' + qs.toString();
   }
@@ -305,6 +323,22 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     } catch (e) { /* noop */ }
   }
 
+  function updateHatCount(){
+    if (idxChip) idxChip.textContent = Math.max(1, current + 1) + ' / ' + total;
+    if (progFill && total) progFill.style.width = (((current + 1) / total) * 100).toFixed(1) + '%';
+  }
+  let lastStatKey = '';
+  function resetStats(){
+    scoreChip.textContent = '🏆 —'; levelChip.textContent = '🎯 —'; lastStatKey = '';
+  }
+  function applyStat(d){
+    const key = (d.score == null ? '' : d.score) + '|' + (d.level == null ? '' : d.level);
+    if (key === lastStatKey) return;
+    lastStatKey = key;
+    if (d.score != null) scoreChip.textContent = '🏆 ' + d.score;
+    if (d.level != null) levelChip.textContent = '🎯 ' + d.level;
+  }
+
   function activate(i){
     if (i === current) return;
     current = i;
@@ -323,15 +357,17 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
         } else {
           kickFrame(frame);
         }
-      } else if (idx === i + 1) {
-        // 预加载下一条，滑过去就能直接开玩
-        if (!frame.src || frame.src === 'about:blank') frame.src = playUrl(feedList[idx].path);
       } else {
-        // keep neighbor preload light: blank out non-active frames to save CPU
-        if (Math.abs(idx - i) > 1) frame.src = 'about:blank';
+        // 只保留当前这一局在跑，其余全部清空，避免多局同时占用 CPU/GPU
+        if (frame.src && frame.src !== 'about:blank') frame.src = 'about:blank';
       }
     });
     updateRail(i);
+    resetStats();
+    // 只预热下一条的 HTML（不发请求执行游戏），避免两局同时跑导致卡顿
+    const nx = feedList[i + 1];
+    if (nx) { try{ fetch(playUrl(nx.path), { cache: 'force-cache' }); }catch(e){} }
+    updateHatCount();
   }
 
   function goTo(i){
@@ -459,6 +495,11 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       dropGame(d.key, 'shots:external');
       showChrome();
     }
+    // 游戏内分数/关卡
+    if (d.source === 'shot-player' && d.type === 'stat'){
+      const el = cards[current];
+      if (el && el.querySelector('.shot-frame') && e.source === el.querySelector('.shot-frame').contentWindow) applyStat(d);
+    }
     // 加载完还停在菜单/设置页、点了开始也没进入游戏的，跳过
     if (d.source === 'shot-player' && d.type === 'stuck'){
       dropGame(d.key, 'shots:stuck');
@@ -487,7 +528,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     cards.splice(idx, 1);
     feedList.splice(idx, 1);
     total = feedList.length;
-    countLabel.textContent = total + ' games';
+    updateHatCount();
     cards.forEach(function(el, k){ if (el) el.dataset.index = k; });
     if (!total) return;
     current = -1;
@@ -512,7 +553,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       });
     }catch(e){}
     total = feedList.length;
-    countLabel.textContent = total + ' games';
+    updateHatCount();
     if (total === 0) {
       feed.innerHTML = '<div class="shot"><div class="shot-poster"><div class="poster-name">No portrait games yet</div></div></div>';
       return;

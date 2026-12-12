@@ -250,6 +250,36 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '    // 3) 画布内的开始画面：直接点画布中心',
     '    return tapCanvas();',
     '  }',
+    '  function stat(){',
+    '    var sc = null, lv = null;',
+    '    try{',
+    '      var keys = ["score","points","playerScore","totalScore","currentScore"];',
+    '      for (var i = 0; i < keys.length; i++){',
+    '        var v = win[keys[i]];',
+    '        if (typeof v === "number" && isFinite(v)) { sc = Math.round(v); break; }',
+    '      }',
+    '    }catch(e){}',
+    '    try{',
+    '      var lk = ["level","stage","wave","round","currentLevel"];',
+    '      for (var j = 0; j < lk.length; j++){',
+    '        var lv2 = win[lk[j]];',
+    '        if (typeof lv2 === "number" && isFinite(lv2)) { lv = lv2; break; }',
+    '        if (typeof lv2 === "string" && lv2.length < 12) { lv = lv2; break; }',
+    '      }',
+    '    }catch(e){}',
+    '    if (sc === null || lv === null){',
+    '      var hud = doc.querySelector("[class*=score],[class*=level],[id*=score],[id*=level]");',
+    '      if (hud){',
+    '        var t = (hud.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 40);',
+    '        if (sc === null && /(score|pts)/i.test(t)) { var m = t.match(/\\d{1,7}/); if (m) sc = parseInt(m[0], 10); }',
+    '        if (lv === null && /(level|stage|wave|lvl)/i.test(t)) { var m2 = t.match(/\\d{1,3}/); if (m2) lv = parseInt(m2[0], 10); }',
+    '      }',
+    '    }',
+    '    if (sc === null && lv === null) return;',
+    '    try{ parent.postMessage({source:"shot-inner", type:"stat", score:sc, level:lv}, "*"); }catch(e){}',
+    '  }',
+    '  setInterval(stat, 1200);',
+    '  setTimeout(stat, 1400);',
     '  function stuck(){',
     '    // 已经点过一轮后仍然存在的开始类 CTA → 说明没真正开局',
     '    var opts = options();',
@@ -519,6 +549,9 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   window.addEventListener('message', function(e){
     var d = e.data || {};
     if (d.source === 'shot-inner' && d.type === 'aspect') reportAspect(d.ar || 0);
+    if (d.source === 'shot-inner' && d.type === 'stat'){
+      try{ parent.postMessage({source:'shot-player', type:'stat', score:d.score, level:d.level, key:q}, '*'); }catch(err){}
+    }
   });
 
   // 父页（Game Shots）可下发 start / 切页

@@ -139,7 +139,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '    return cs.sort(function(a,b){ return (b.clientWidth*b.clientHeight) - (a.clientWidth*a.clientHeight); })[0];',
     '  }',
     '  function hideChrome(){',
-    '    ["header","footer",".masthead",".topbar",".site-header",".breadcrumb",".page-footer"].forEach(function(sel){',
+    '    ["header","footer",".masthead",".topbar",".site-header",".breadcrumb",".page-footer",".cn-guide-btn","#cnGuideBtn","#cnGuidePanel","[class*=cn-guide]","[id*=cnGuide]"].forEach(function(sel){',
     '      [].slice.call(doc.querySelectorAll(sel)).forEach(function(el){',
     '        if (el.querySelector("canvas")) return;',
     '        try{ if (el.getBoundingClientRect().height < win.innerHeight * 0.24) el.style.display = "none"; }catch(e){}',

@@ -644,10 +644,11 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       const el = cards[current];
       if (el && el.querySelector('.shot-frame') && e.source === el.querySelector('.shot-frame').contentWindow) applyStat(d);
     }
-    // 加载完还停在菜单/设置页、点了开始也没进入游戏的，跳过
+    // 加载完还停在菜单/设置页、点了开始也没进入游戏的：只记账，不原地抽卡
+    // （原地删除会让整条流位移、正在划的手势错位，下次进入时再过滤掉）
     if (d.source === 'shot-player' && d.type === 'stuck'){
-      dropGame(d.key, 'shots:stuck2');
-      showChrome();
+      const dir = String(d.key || '').replace(/^games\//, '');
+      if (dir) rememberLand(dir, 'shots:stuck2');
     }
   });
 

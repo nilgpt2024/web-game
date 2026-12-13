@@ -385,10 +385,8 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     var f = frameOf(el);
     if (f && f.src && f.src !== 'about:blank'){
       try{ f.contentWindow.postMessage({ type:'pause', source:'game-shots' }, '*'); }catch(e){}
-      f.src = 'about:blank';
     }
-    el.remove();
-    cards[idx] = null;
+    if (f) f.remove();            // 只摘掉 iframe，卡片槽位保留，保证每一屏高度一致
   }
   function prune(){
     var keep = keepSet();
@@ -408,16 +406,23 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     if (i === current) return;
     current = i;
     warmIdx = -1;
-    for (let k = i-1; k <= i+1; k++) if (k >= 0 && k < total) buildCard(k);
+    // 按顺序补齐到 i+2：不跳号，滚动位置与索引永远一一对应
+    for (let k = 0; k <= i+2 && k < total; k++) buildCard(k);
     markLive(i);
     const keep = keepSet();
 
     cards.forEach(function(el, idx){
       if (!el) return;
-      const frame = frameOf(el);
       const on = idx === i;
       el.classList.toggle('active', on);
       if (on) {
+        let frame = frameOf(el);
+        if (!frame){
+          frame = document.createElement('iframe');
+          frame.className = 'shot-frame';
+          frame.setAttribute('title', feedList[idx].name || '');
+          el.querySelector('.shot-stage').appendChild(frame);
+        }
         const fresh = !frame.src || frame.src === 'about:blank';
         if (fresh) {
           frame.onload = function(){ kickFrame(frame); };

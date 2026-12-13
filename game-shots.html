@@ -433,7 +433,8 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
         }
       } else if (keep[idx] === 1) {
         // 在缓存窗口内：保留页面但暂停渲染循环，避免后台多局同时占用 CPU
-        try{ frame.contentWindow.postMessage({ type:'pause', source:'game-shots' }, '*'); }catch(e){}
+        const f2 = frameOf(el);
+        try{ if (f2) f2.contentWindow.postMessage({ type:'pause', source:'game-shots' }, '*'); }catch(e){}
       }
     });
     updateRail(i);

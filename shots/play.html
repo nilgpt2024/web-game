@@ -141,6 +141,25 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   if (entry === 'play' && !/\/play$/.test(base)) base += 'play/';
   var src = base;
 
+
+  // 加载期整屏手势：此时触摸落在 play.html 自己的 splash 上，先保证“下滑就能走”
+  var gSY = null, gSX = null, gLock = 0;
+  function askNav(dir){
+    var now = Date.now();
+    if (now - gLock < 600) return;
+    gLock = now;
+    try{ parent.postMessage({ type:'nav', dir:dir, source:'shot-player' }, '*'); }catch(err){}
+  }
+  document.addEventListener('touchstart', function(e){
+    var t = e.changedTouches[0]; gSY = t.clientY; gSX = t.clientX;
+  }, {capture:true, passive:true});
+  document.addEventListener('touchend', function(e){
+    if (gSY === null) return;
+    var t = e.changedTouches[0], dy = t.clientY - gSY, dx = t.clientX - gSX;
+    gSY = null; gSX = null;
+    if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 2) askNav(dy < 0 ? 1 : -1);
+  }, {capture:true, passive:true});
+
   var frame = document.getElementById('frame');
   var splash = document.getElementById('splash');
 
@@ -469,7 +488,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '    sy = null; sx = null;',
     '    // 整屏竖向滑动即可换游戏（横向滑动留给游戏内的拖拽操作）',
     '    if (Math.abs(dy) > 80 && Math.abs(dy) > Math.abs(dx) * 2) nav(dy < 0 ? 1 : -1);',
-    '  }, {capture:true, passive:true});'
+    '  }, {capture:true, passive:true});',
     '  win.addEventListener("wheel", function(e){',
     '    var now = Date.now();',
     '    if (now - wheelLock < 700) return;',

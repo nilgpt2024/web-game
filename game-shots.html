@@ -49,7 +49,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit}
 
-#feed{height:100dvh;overflow-y:scroll;overflow-x:hidden;scroll-snap-type:y mandatory;scroll-behavior:smooth;scrollbar-width:none}
+#feed{height:100dvh;overflow-y:scroll;overflow-x:hidden;scroll-snap-type:y mandatory;scroll-behavior:auto;scrollbar-width:none;overscroll-behavior-y:contain}
 #feed::-webkit-scrollbar{display:none}
 
 .shot{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
@@ -355,7 +355,8 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   }
 
   // 已加载游戏的短期缓存：来回滑时直接复用，不再重新加载
-  var KEEP = (navigator.deviceMemory && navigator.deviceMemory >= 4) ? 3 : 2;
+  // 缓存窗口：够来回滑几条都不重载，同时控制在 6 个以内避免多局同时占内存
+  var KEEP = 6;
   var liveLru = [];
   function markLive(i){
     liveLru = liveLru.filter(function(x){ return x !== i; });
@@ -401,23 +402,25 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     resetStats();
     // 当前这局跑起来后，把下一条的 iframe 提前加载好（预热态：加载完即暂停），
     // 滑过去时直接 resume，不用再等一次冷加载
-    const nx = feedList[i + 1];
-    if (nx){
-      if (warmTimer) clearTimeout(warmTimer);
-      warmTimer = setTimeout(function(){
+    [i + 1, i + 2].forEach(function(k, order){
+      const g = feedList[k];
+      if (!g) return;
+      if (warmTimers[k]) clearTimeout(warmTimers[k]);
+      warmTimers[k] = setTimeout(function(){
         if (current !== i) return;            // 用户已经滑走了就不预热了
-        const el = buildCard(i + 1);
+        if (Math.abs(current - k) > 2) return; // 已经离得太远，没必要再预热
+        const el = buildCard(k);
         if (!el) return;
         const f = frameOf(el);
         if (!f || (f.src && f.src !== 'about:blank')) return;   // 已经在加载/加载过
         f.onload = function(){ kickFrame(f); };
-        f.src = playUrl(nx.path) + '&warm=1';
-      }, 700);
-    }
+        f.src = playUrl(g.path) + '&warm=1';
+      }, order ? 1300 : 120);
+    });
     updateHatCount();
   }
 
-  let warmTimer = null;
+  const warmTimers = [];
   function goTo(i){
     if (locked) return;
     i = Math.max(0, Math.min(total-1, i));

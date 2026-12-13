@@ -101,6 +101,7 @@ button{font:inherit;color:inherit}
   background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#efeaf9;font-size:13px;line-height:1;
   -webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s}
 .hat-btn.on{background:rgba(255,196,60,.20);border-color:rgba(255,196,60,.60);color:#ffd88a}
+.hat-btn.dim{opacity:.35}
 .hat-progress{height:2px;margin:7px 0 0;background:rgba(255,255,255,.10);border-radius:2px;overflow:hidden}
 .hat-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#9b8bff);transition:width .3s}
 
@@ -149,6 +150,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       <span class="hat-chip score" id="scoreChip">🏆 —</span>
       <span class="hat-chip level" id="levelChip">🎯 —</span>
       <div class="hat-tools">
+        <button class="hat-btn" id="retryBtn" title="Restart this game" aria-label="Restart this game">↺</button>
         <button class="hat-btn" id="lockBtn" title="Lock swipe" aria-label="Lock swipe">🔒</button>
         <button class="hat-btn" id="rotBtn" title="Landscape" aria-label="Landscape">⟳</button>
         <button class="hat-btn" id="padBtn2" title="Virtual joystick" aria-label="Virtual joystick">🕹</button>
@@ -211,6 +213,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   const scoreChip = document.getElementById('scoreChip');
   const levelChip = document.getElementById('levelChip');
   const progFill = document.getElementById('progFill');
+  const retryBtn = document.getElementById('retryBtn');
   const lockBtn = document.getElementById('lockBtn');
   const rotBtn = document.getElementById('rotBtn');
   const padBtn2 = document.getElementById('padBtn2');
@@ -267,12 +270,6 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     el.dataset.index = i;
     const hue = hueFor(g.category);
     const meta = metaOf(g.path) || {};
-    const chips = [
-      '<span class="chip">'+esc(catLabel[g.category]||g.category)+'</span>',
-      meta.pad ? '<span class="chip">Touch pad</span>' : '',
-      meta.tilt ? '<span class="chip">Tilt</span>' : '',
-      g.isNew ? '<span class="chip new">NEW</span>' : ''
-    ].join('');
     const posterBg = 'background:radial-gradient(120% 120% at 30% 20%, hsl('+hue+' 45% 22%), hsl('+((hue+40)%360)+' 50% 10%))';
     el.innerHTML =
       '<div class="shot-stage">'+
@@ -282,15 +279,6 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
           '<div class="poster-name">'+esc(g.name)+'</div>'+
           '<div class="poster-desc">'+esc(g.desc||'')+'</div>'+
           '<div class="poster-spinner" aria-label="Loading"></div>'+
-        '</div>'+
-      '</div>'+
-      '<div class="shot-overlay">'+
-        '<div class="shot-chips">'+chips+'</div>'+
-        '<div class="shot-title">'+esc(g.name)+'</div>'+
-        '<div class="shot-desc">'+esc(g.desc||'')+'</div>'+
-        '<div class="shot-actions">'+
-          '<button class="btn btn-primary" data-act="restart">↻ Replay</button>'+
-          '<a class="btn btn-ghost" href="'+gameUrl(g.path)+'" target="_blank" rel="noopener">Full page ↗</a>'+
         '</div>'+
       '</div>';
     feed.appendChild(el);
@@ -452,6 +440,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     hintText.textContent = padOn ? 'Joystick on' : 'Joystick hidden';
     showChrome();
   }
+  if (retryBtn) retryBtn.onclick = function(){ reloadActive(); hintText.textContent = 'Restarted'; showChrome(); };
   if (lockBtn) lockBtn.onclick = function(){ setLock(!locked); };
   if (rotBtn) rotBtn.onclick = toggleLand;
   if (padBtn2) padBtn2.onclick = togglePad;
@@ -581,6 +570,13 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     if (d.source === 'shot-player' && d.type === 'external'){
       hintText.textContent = 'Opening games only — skipped one';
       dropGame(d.key, 'shots:external');
+      showChrome();
+    }
+    // 游戏自带屏幕按钮 → 摇杆默认关闭，避免两套按键同时出现
+    if (d.source === 'shot-player' && d.type === 'nativepad'){
+      padOn = false;
+      if (padBtn2) { padBtn2.classList.remove('on'); padBtn2.classList.add('dim'); }
+      hintText.textContent = 'This game has its own controls';
       showChrome();
     }
     // 游戏内分数/关卡

@@ -507,6 +507,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   var t0 = Date.now();
   frame.onload = function(){
     try{ parent.postMessage({source:'shot-player', type:'ready', ms: Date.now() - t0, key: q}, '*'); }catch(e){}
+    setTimeout(function(){ try{ scanNative(); hideNative(padOn); }catch(e){} }, 900);
     splash.classList.remove('hide');
     splash.textContent = 'Loading…';
     // 同源即可注入；加载完成后再等一帧让游戏初始化
@@ -573,14 +574,85 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     window.addEventListener('resize', function(){ knob.style.transform = 'translate(0,0)'; releaseAll(); });
   }
   bindStick();
+  // ---------- 与游戏自带按键互斥：有摇杆就藏游戏内按钮，有按钮就不出摇杆 ----------
+  var padUserSet = false;
+  var nativeEls = [];
+  function isControlNode(e){
+    var w = e.offsetWidth, h = e.offsetHeight;
+    if (!w || !h || w < 20 || h < 20 || w > 160 || h > 160) return false;
+    var sig = ((e.id || '') + ' ' + (typeof e.className === 'string' ? e.className : '') + ' ' + (e.getAttribute('aria-label') || ''))
+      .toLowerCase().replace(/[^a-z0-9\-\s]/g, ' ');
+    var t = (e.textContent || '').trim();
+    var ico = t.length <= 2;                                    // 无文字 / 单字图标按钮
+    var named = /(dpad|d\-pad|joystick|joy\-stick|touch|virtual|onscreen|on\-screen|direction|arrows?|keys?|control|pad\-key)/.test(sig);
+    var genericBtn = /\bbtn\b|\bbutton\b/.test(sig);
+    var clickable = e.tagName === 'BUTTON' || e.getAttribute('role') === 'button' || e.onclick || getComputedStyle(e).cursor === 'pointer';
+    var looks = named || (ico && (genericBtn || e.tagName === 'BUTTON' || e.tagName === 'A'));
+    if (!looks) return false;
+    // 名字就叫 joystick/dpad 的容器即使本身没有 cursor:pointer 也算原生控件
+    if (!clickable && !named) return false;
+    var r = e.getBoundingClientRect();
+    return r.top > (gameDoc.defaultView.innerHeight * 0.45);
+  }
+  function scanNative(){
+    nativeEls = [];
+    if (!gameDoc) return [];
+    var nodes;
+    try{ nodes = gameDoc.querySelectorAll('button,[role=button],div,span,a,img,i'); }catch(e){ return []; }
+    for (var i = 0; i < nodes.length; i++){
+      try{ if (isControlNode(nodes[i])) nativeEls.push(nodes[i]); }catch(e){}
+    }
+    return nativeEls;
+  }
+  var nativeHidden = [];
+  function hideNative(on){
+    if (on){
+      scanNative().forEach(function(e){
+        if (e.dataset && e.dataset.shotPad === '1') return;
+        try{
+          e.dataset.shotPad = '1';
+          e.dataset.shotPrevOpacity = e.style.opacity || '';
+          e.style.setProperty('opacity','0','important');
+          e.style.setProperty('pointer-events','none','important');
+          nativeHidden.push(e);
+        }catch(err){}
+      });
+    } else {
+      nativeHidden.forEach(function(e){
+        if (!e || !e.dataset) return;
+        delete e.dataset.shotPad;
+        e.style.removeProperty('opacity');
+        e.style.removeProperty('pointer-events');
+      });
+      nativeHidden = [];
+    }
+  }
   function setPad(on){
     padOn = on;
     pad.classList.toggle('on', on);
     document.getElementById('padBtn').classList.toggle('on', on);
+    scanNative();
+    hideNative(on);     // 摇杆开 → 游戏内按键隐藏；摇杆关 → 恢复
   }
   setPad(wantPad);
 
-  document.getElementById('padBtn').onclick = function(){ setPad(!padOn); if(padOn) tip('Touch controls on'); };
+  document.getElementById('padBtn').onclick = function(){ padUserSet = true; setPad(!padOn); tip(padOn ? 'Touch controls on' : 'Touch controls off'); };
+
+  // 载入后探测：游戏已自带屏幕按键 → 默认不用摇杆，避免两套按键打架
+  [900, 1800, 3200].forEach(function(ms){
+    setTimeout(function(){
+      if (!ready) return;
+      var found = scanNative();
+      if (!found.length) return;
+      if (!padUserSet && found.length >= 2){                // 游戏自带整套按键 → 优先用它的，不叠摇杆
+        setPad(false);
+        hideNative(false);
+        post('nativepad', {has: true, n: found.length});
+        return;
+      }
+      if (padOn) hideNative(true);                          // 用户主动要摇杆 → 把游戏自带按键藏掉
+    }, ms);
+  });
 
   // ---------- 倾斜 → 方向键 ----------
   var tiltZones = { left: false, right: false, up: false, down: false };
@@ -681,7 +753,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   window.addEventListener('message', function(e){
     var d = e.data || {};
     if (d.type === 'start') post('start');
-    if (d.type === 'pad') setPad(!!d.on);
+    if (d.type === 'pad') { padUserSet = true; setPad(!!d.on); }
     if (d.type === 'start') post('start');
     // 游戏内左边缘滑动 → 转给 Game Shots 切下一条
     if (d.type === 'nav') { try{ parent.postMessage(d, '*'); }catch(err){} }

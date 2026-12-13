@@ -55,7 +55,11 @@ button{font:inherit;color:inherit}
 .shot{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
 .shot-stage{position:absolute;inset:var(--hat-h) 0 0 0}
 .shot-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-.shot-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .35s}
+.shot-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .35s;overflow:hidden}
+.poster-img{position:absolute;inset:-8%;background-size:cover;background-position:center;
+  filter:blur(3px) brightness(.62) saturate(1.1);z-index:0}
+.poster-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,5,10,.35),rgba(6,5,10,.72));z-index:1}
+.shot-poster>*:not(.poster-img):not(.poster-veil){position:relative;z-index:2}
 .shot.active .shot-poster{opacity:0;pointer-events:none}
 .poster-icon{font-size:56px;line-height:1;filter:drop-shadow(0 8px 24px rgba(0,0,0,.5))}
 .poster-name{font-size:26px;font-weight:800;letter-spacing:-.02em;max-width:min(560px,90vw)}
@@ -278,10 +282,13 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     const hue = hueFor(g.category);
     const meta = metaOf(g.path) || {};
     const posterBg = 'background:radial-gradient(120% 120% at 30% 20%, hsl('+hue+' 45% 22%), hsl('+((hue+40)%360)+' 50% 10%))';
+    const slug = String(g.path||'').replace(/^games\//,'').replace(/\/index.html$/,'');
+    const prevUrl = slug ? ('/games/'+slug+'/preview.webp') : '';
     el.innerHTML =
       '<div class="shot-stage">'+
         '<iframe class="shot-frame" title="'+esc(g.name)+'" allow="fullscreen; gamepad; accelerometer; gyroscope; autoplay" allowfullscreen></iframe>'+
         '<div class="shot-poster" style="'+posterBg+'">'+
+          (prevUrl ? '<div class="poster-img" style="background-image:url(\''+prevUrl+'\')"></div><div class="poster-veil"></div>' : '')+
           '<div class="poster-icon">'+icon(g)+'</div>'+
           '<div class="poster-name">'+esc(g.name)+'</div>'+
           '<div class="poster-desc">'+esc(g.desc||'')+'</div>'+

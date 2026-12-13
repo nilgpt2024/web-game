@@ -25,32 +25,30 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
 #swipeHint span{font-size:14px}
 
 /* 虚拟手柄：仅键盘类游戏显示 */
-#pad{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
+#pad{position:fixed;inset:0;pointer-events:none;z-index:10;display:none;opacity:.55;transition:opacity .2s}
 #pad.on{display:block}
-#dpad{position:absolute;left:10px;bottom:calc(64px + var(--safe-b));width:174px;height:174px;pointer-events:none}
-#abpad{position:absolute;right:10px;bottom:calc(74px + var(--safe-b));width:146px;height:128px;pointer-events:none}
-.pad-key{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;
-  width:54px;height:54px;padding:0;border-radius:16px;color:#f4f2ff;
-  background:linear-gradient(180deg,rgba(255,255,255,.19),rgba(255,255,255,.055));
+#pad.touched{opacity:1}
+#stick{position:absolute;left:14px;bottom:calc(58px + var(--safe-b));width:140px;height:140px;
+  pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}
+#stick-base{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.22),rgba(255,255,255,.05) 62%,rgba(0,0,0,.30) 100%);
   border:1px solid rgba(255,255,255,.30);
-  box-shadow:0 6px 16px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.28);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
-  transition:transform .08s ease,background .12s ease,box-shadow .12s ease}
-.pad-key svg{width:20px;height:20px;display:block;opacity:.92}
-.pad-key:active,.pad-key.pressed{
-  transform:scale(.92);
-  background:linear-gradient(180deg,rgba(148,132,255,.85),rgba(108,92,240,.72));
-  border-color:rgba(255,255,255,.55);
-  box-shadow:0 0 0 3px rgba(124,108,255,.22),0 8px 22px rgba(80,60,220,.45),inset 0 1px 0 rgba(255,255,255,.45)}
-.k-up{left:60px;top:0}
-.k-left{left:0;top:60px}
-.k-right{right:0;top:60px}
-.k-down{left:60px;bottom:0}
-.k-a,.k-b{width:64px;height:64px;border-radius:50%;font-size:20px;font-weight:800;letter-spacing:.5px}
-.k-a{right:0;bottom:0;background:linear-gradient(180deg,#9a8cff,#6b5cf0);border-color:rgba(190,180,255,.75)}
-.k-b{left:0;top:0;background:linear-gradient(180deg,#5fd3c0,#2ba98f);border-color:rgba(150,240,225,.7);width:58px;height:58px;font-size:18px;color:#eafffa}
-.k-a:active,.k-b:active{transform:scale(.92);filter:brightness(1.08)}
+  box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 2px 8px rgba(255,255,255,.16),inset 0 -6px 14px rgba(0,0,0,.35)}
+#stick-ring{position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(255,255,255,.14)}
+#stick-knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.75);
+  background:radial-gradient(circle at 36% 30%,#c3b6ff,#7c6cff 52%,#4d3cc6 100%);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 8px 18px rgba(0,0,0,.55),inset 0 -4px 10px rgba(0,0,0,.38),inset 0 4px 8px rgba(255,255,255,.40);
+  transition:transform .06s linear}
+#stick-knob svg{width:26px;height:26px;opacity:.85}
+#abpad{position:absolute;right:12px;bottom:calc(66px + var(--safe-b));width:148px;height:130px;pointer-events:none}
+.k-a,.k-b{position:absolute;width:66px;height:66px;border-radius:50%;font-size:20px;font-weight:800;letter-spacing:.4px}
+.k-a{right:0;bottom:0;background:linear-gradient(180deg,#9a8cff,#6b5cf0);border-color:rgba(190,180,255,.75);
+  box-shadow:0 8px 20px rgba(90,70,220,.45),inset 0 2px 4px rgba(255,255,255,.35)}
+.k-b{left:0;top:0;width:58px;height:58px;font-size:18px;color:#eafffa;
+  background:linear-gradient(180deg,#5fd3c0,#2ba98f);border-color:rgba(150,240,225,.7);
+  box-shadow:0 8px 20px rgba(20,140,120,.40),inset 0 2px 4px rgba(255,255,255,.35)}
 .pad-label{position:absolute;left:0;right:0;bottom:-16px;text-align:center;font-size:10px;letter-spacing:1.5px;
   color:rgba(255,255,255,.45);font-weight:600;pointer-events:none}
 
@@ -68,11 +66,11 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
 <div id="stage"><iframe id="frame" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope" allowfullscreen></iframe></div>
 <div id="splash">Loading…</div>
 <div id="pad">
-  <div id="dpad">
-    <button class="pad-key k-up" data-key="ArrowUp" aria-label="上"><svg viewBox="0 0 24 24" fill="none"><path d="M5 15l7-7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button class="pad-key k-left" data-key="ArrowLeft" aria-label="左"><svg viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button class="pad-key k-right" data-key="ArrowRight" aria-label="右"><svg viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button class="pad-key k-down" data-key="ArrowDown" aria-label="下"><svg viewBox="0 0 24 24" fill="none"><path d="M5 9l7 7 7-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div id="stick">
+    <div id="stick-base">
+      <div id="stick-ring"></div>
+      <div id="stick-knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4l4 4M12 4l-4 4M12 4v9"/><circle cx="12" cy="17" r="2.4"/></svg></div>
+    </div>
   </div>
   <div id="abpad">
     <button class="pad-key k-b" data-key="KeyZ" aria-label="B">B</button>
@@ -96,6 +94,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   var wantPad = qs.get('pad') === '1';
   var wantTilt = qs.get('tilt') === '1';
   var embed = qs.get('embed') === '1';             // 被 Game Shots 内嵌时隐藏自身工具条
+  var wantLand = qs.get('o') === 'land';           // 强制横屏（画面旋转 90°）
 
   q = q.replace(/^\/+/, '').replace(/\/index\.html$/, '');
   if (!q) { document.getElementById('splash').textContent = 'Missing game'; return; }
@@ -116,6 +115,8 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     swipeTimer = setTimeout(function(){ swipeHintEl.classList.remove('show'); }, ms || 4200);
   }
   var stage = document.getElementById('stage');
+  function setLand(on){ stage.classList.toggle('rot', !!on); try{ post('fit'); }catch(e){} }
+  setLand(wantLand);
 
   if (embed) document.getElementById('tools').style.display = 'none';
   var gameWin = null, gameDoc = null, ready = false;
@@ -136,7 +137,8 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '  var __raf = win.requestAnimationFrame ? win.requestAnimationFrame.bind(win) : null;',
     '  win.__paused = false;',
     '  win.addEventListener("message", function(e){ var d=e.data||{}; if(!d || d.source!=="game-shots") return;',
-    '    if(d.type==="pause"){ win.__paused = true; } else if(d.type==="resume"){ win.__paused = false; } });',
+    '    if(d.type==="pause"){ win.__paused = true; } else if(d.type==="resume"){ win.__paused = false; }',
+    '    else if(d.type==="lock"){ win.__locked = !!d.on; } });',
     '  if (__raf) { win.requestAnimationFrame = function(cb){ return win.__paused ? 0 : __raf(cb); }; }',
     '  function mainCanvas(){',
     '    var cs = [].slice.call(doc.querySelectorAll("canvas"));',
@@ -369,7 +371,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '  win.addEventListener("resize", fit);',
     '  // 左边缘上/下划 → 通知外层切下一条（避开游戏内的拖拽操作区）',
     '  var sy = null, sx = null, wheelLock = 0;',
-    '  function nav(dir){ try{ parent.postMessage({type:"nav", dir:dir, source:"shot-player"}, "*"); }catch(err){} }',
+    '  function nav(dir){ if (win.__locked) return; try{ parent.postMessage({type:"nav", dir:dir, source:"shot-player"}, "*"); }catch(err){} }',
     '  doc.addEventListener("touchstart", function(e){',
     '    var t = e.changedTouches[0];',
     '    sy = t.clientY; sx = t.clientX;',
@@ -441,6 +443,10 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   window.addEventListener('message', function(e){
     var d = e.data || {};
     if (!d || d.source !== 'game-shots') return;
+    if (d.type === 'lock') {
+      try{ if (gameWin) gameWin.postMessage({ type:'lock', source:'game-shots', on: !!d.on }, '*'); }catch(err){}
+      return;
+    }
     if (d.type !== 'pause' && d.type !== 'resume') return;
     try{ if (gameWin) gameWin.postMessage({ type: d.type, source: 'game-shots' }, '*'); }catch(err){}
   });
@@ -513,31 +519,60 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   frame.src = src;
 
   // ---------- 虚拟手柄 ----------
-  function bindPad(){
-    pad.querySelectorAll('.pad-key').forEach(function(btn){
-      var code = btn.dataset.key, pressed = false;
-      var timer = null;
-      function down(e){
-        e.preventDefault(); e.stopPropagation();
-        if (pressed) return; pressed = true;
-        post('key', {code: code, down: true});
-        if (navigator.vibrate) navigator.vibrate(8);
-        if (timer) clearInterval(timer);
-        timer = setInterval(function(){ if (!pressed) return; post('key', {code: code, down: true}); }, 110);
-      }
-      function up(e){
-        if (e) { e.preventDefault(); e.stopPropagation(); }
-        if (timer) { clearInterval(timer); timer = null; }
-        if (!pressed) return; pressed = false;
-        post('key', {code: code, down: false});
-      }
-      btn.addEventListener('pointerdown', down);
-      btn.addEventListener('pointerup', up);
-      btn.addEventListener('pointercancel', up);
-      btn.addEventListener('pointerleave', up);
-    });
+  // ---------- 摇杆：拖动虚拟摇杆 → 方向键（支持斜向） ----------
+  function bindStick(){
+    var base = document.getElementById('stick-base');
+    var knob = document.getElementById('stick-knob');
+    if (!base || !knob) return;
+    var padEl = document.getElementById('pad');
+    var active = false, pid = null, cx = 0, cy = 0;
+    var held = { ArrowLeft:false, ArrowRight:false, ArrowUp:false, ArrowDown:false };
+    var MAX = 44, DEAD = 15;
+
+    function emit(code, on){
+      if (held[code] === on) return;
+      held[code] = on;
+      post('key', { code: code, down: on });
+      if (on && navigator.vibrate) navigator.vibrate(6);
+    }
+    function releaseAll(){ Object.keys(held).forEach(function(c){ emit(c, false); }); }
+
+    function move(e){
+      var dx = e.clientX - cx, dy = e.clientY - cy;
+      var len = Math.hypot(dx, dy) || 1;
+      var k = Math.min(len, MAX) / len;
+      knob.style.transform = 'translate(' + (dx * k).toFixed(1) + 'px,' + (dy * k).toFixed(1) + 'px)';
+      var lx = dx * k, ly = dy * k;
+      emit('ArrowLeft', lx < -DEAD);
+      emit('ArrowRight', lx > DEAD);
+      emit('ArrowUp', ly < -DEAD);
+      emit('ArrowDown', ly > DEAD);
+    }
+    function start(e){
+      active = true; pid = e.pointerId;
+      var r = base.getBoundingClientRect();
+      cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+      padEl.classList.add('touched');
+      try{ base.setPointerCapture(pid); }catch(err){}
+      e.preventDefault();
+      move(e);
+    }
+    function stop(e){
+      if (!active) return;
+      active = false; pid = null;
+      knob.style.transform = 'translate(0,0)';
+      releaseAll();
+      padEl.classList.remove('touched');
+      if (e) e.preventDefault();
+    }
+    base.addEventListener('pointerdown', start);
+    base.addEventListener('pointermove', function(e){ if (active && (pid === null || e.pointerId === pid)) { e.preventDefault(); move(e); } });
+    base.addEventListener('pointerup', stop);
+    base.addEventListener('pointercancel', stop);
+    base.addEventListener('pointerleave', function(e){ if (active && !base.hasPointerCapture(e.pointerId)) stop(e); });
+    window.addEventListener('resize', function(){ knob.style.transform = 'translate(0,0)'; releaseAll(); });
   }
-  bindPad();
+  bindStick();
   function setPad(on){
     padOn = on;
     pad.classList.toggle('on', on);

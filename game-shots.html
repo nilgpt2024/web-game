@@ -96,6 +96,11 @@ button{font:inherit;color:inherit}
   background:rgba(255,255,255,.10);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:#efeaf9;white-space:nowrap}
 .hat-chip.score{color:#ffd9a0;border-color:rgba(255,180,80,.35);background:rgba(255,160,40,.12)}
 .hat-chip.level{color:#bfe9ff;border-color:rgba(90,190,255,.35);background:rgba(70,170,255,.12)}
+.hat-tools{display:flex;align-items:center;gap:5px;margin-left:2px}
+.hat-btn{pointer-events:auto;width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#efeaf9;font-size:13px;line-height:1;
+  -webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s}
+.hat-btn.on{background:rgba(255,196,60,.20);border-color:rgba(255,196,60,.60);color:#ffd88a}
 .hat-progress{height:2px;margin:7px 0 0;background:rgba(255,255,255,.10);border-radius:2px;overflow:hidden}
 .hat-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#9b8bff);transition:width .3s}
 
@@ -143,6 +148,11 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       <span class="hat-chip" id="idxChip">1 / 1</span>
       <span class="hat-chip score" id="scoreChip">🏆 —</span>
       <span class="hat-chip level" id="levelChip">🎯 —</span>
+      <div class="hat-tools">
+        <button class="hat-btn" id="lockBtn" title="Lock swipe" aria-label="Lock swipe">🔒</button>
+        <button class="hat-btn" id="rotBtn" title="Landscape" aria-label="Landscape">⟳</button>
+        <button class="hat-btn" id="padBtn2" title="Virtual joystick" aria-label="Virtual joystick">🕹</button>
+      </div>
     </div>
   </div>
   <div class="hat-progress"><i id="progFill"></i></div>
@@ -201,6 +211,9 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   const scoreChip = document.getElementById('scoreChip');
   const levelChip = document.getElementById('levelChip');
   const progFill = document.getElementById('progFill');
+  const lockBtn = document.getElementById('lockBtn');
+  const rotBtn = document.getElementById('rotBtn');
+  const padBtn2 = document.getElementById('padBtn2');
   const dotsEl = document.getElementById('dots');
   const prevBtn = document.getElementById('prevBtn');
   const nextBtn = document.getElementById('nextBtn');
@@ -369,7 +382,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
         const fresh = !frame.src || frame.src === 'about:blank';
         if (fresh) {
           frame.onload = function(){ kickFrame(frame); };
-          frame.src = playUrl(feedList[idx].path);
+          frame.src = playUrl(feedList[idx].path) + (el.dataset.land === '1' ? '&o=land' : '');
         } else {
           // 复用已加载的页面：恢复渲染循环并把焦点交还，不再重放 start，避免重开一局
           try{ frame.contentWindow.postMessage({ type:'resume', source:'game-shots' }, '*'); frame.contentWindow.focus(); }catch(e){}
@@ -391,9 +404,57 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   }
 
   function goTo(i){
+    if (locked) return;
     i = Math.max(0, Math.min(total-1, i));
     feed.scrollTo({ top: i * feed.clientHeight, behavior: 'smooth' });
   }
+
+  // ---------- 锁定 / 横屏 / 摇杆开关 ----------
+  let locked = false;
+  let padOn = false;
+  function activeFrame(){ const el = cards[current]; return el ? frameOf(el) : null; }
+  function postActive(msg){
+    const f = activeFrame();
+    if (!f || !f.contentWindow) return;
+    try{ f.contentWindow.postMessage(Object.assign({ source:'game-shots' }, msg), '*'); }catch(e){}
+  }
+  function setLock(on){
+    locked = !!on;
+    lockBtn.classList.toggle('on', locked);
+    lockBtn.textContent = locked ? '🔓' : '🔒';
+    lockBtn.setAttribute('aria-pressed', locked ? 'true' : 'false');
+    postActive({ type:'lock', on: locked });
+    if (locked) { feed.scrollTop = current * feed.clientHeight; }
+    hintText.textContent = locked ? 'Locked — tap 🔓 to swipe again' : 'Swipe up to try the next game';
+    showChrome();
+  }
+  function reloadActive(){
+    const el = cards[current];
+    if (!el) return;
+    const f = frameOf(el);
+    f.onload = function(){ kickFrame(f); if (locked) postActive({ type:'lock', on:true }); };
+    f.src = playUrl(feedList[current].path) + (el.dataset.land === '1' ? '&o=land' : '') + '&r=' + Date.now();
+  }
+  function toggleLand(){
+    const el = cards[current];
+    if (!el) return;
+    const land = el.dataset.land === '1';
+    el.dataset.land = land ? '0' : '1';
+    rotBtn.classList.toggle('on', !land);
+    hintText.textContent = land ? 'Back to portrait' : 'Landscape mode — tap ⟳ again to return';
+    showChrome();
+    reloadActive();
+  }
+  function togglePad(){
+    padOn = !padOn;
+    padBtn2.classList.toggle('on', padOn);
+    postActive({ type:'pad', on: padOn });
+    hintText.textContent = padOn ? 'Joystick on' : 'Joystick hidden';
+    showChrome();
+  }
+  if (lockBtn) lockBtn.onclick = function(){ setLock(!locked); };
+  if (rotBtn) rotBtn.onclick = toggleLand;
+  if (padBtn2) padBtn2.onclick = togglePad;
 
   let chromeTimer = null;
   function showChrome(){
@@ -419,6 +480,12 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   // ---------- 3. scroll → active card ----------
   let scrollTimer = null;
   feed.addEventListener('scroll', function(){
+    if (locked) {
+      // 锁定：强制吸附回当前这一局，避免误触滑走
+      const top = current * feed.clientHeight;
+      if (Math.abs(feed.scrollTop - top) > 1) feed.scrollTop = top;
+      return;
+    }
     if (scrollTimer) return;
     scrollTimer = requestAnimationFrame(function(){
       scrollTimer = null;
@@ -430,6 +497,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   // ---------- 4. input: wheel / touch / keyboard / buttons ----------
   let wheelLock = false;
   feed.addEventListener('wheel', function(e){
+    if (locked) { e.preventDefault(); return; }
     if (wheelLock) { e.preventDefault(); return; }
     if (Math.abs(e.deltaY) < 12) return;
     wheelLock = true;
@@ -501,7 +569,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   window.addEventListener('message', function(e){
     var d = e.data || {};
     if (d.source === 'shot-player' && d.type === 'nav'){
-      goTo(current + (d.dir > 0 ? 1 : -1));
+      if (!locked) goTo(current + (d.dir > 0 ? 1 : -1));
     }
     // 适配层判定为横屏游戏 → 从竖屏流里剔除，并记住，下次不再出现
     if (d.source === 'shot-player' && d.type === 'land'){

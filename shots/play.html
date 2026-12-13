@@ -52,6 +52,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
 /* 虚拟手柄：仅键盘类游戏显示 */
 #pad{position:fixed;inset:0;pointer-events:none;z-index:10;display:none;opacity:.55;transition:opacity .2s}
 #pad.on{display:block}
+#splash:not(.hide) ~ #pad.on{display:none}   /* 加载时先别挡预览 */
 #pad.touched{opacity:1}
 #stick{position:absolute;left:14px;bottom:calc(58px + var(--safe-b));width:140px;height:140px;
   pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}

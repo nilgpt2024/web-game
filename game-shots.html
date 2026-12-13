@@ -444,8 +444,12 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   }
 
   const warmTimers = [];
+  var navLock = 0;
   function goTo(i){
     if (locked) return;
+    var now = Date.now();
+    if (now - navLock < 320) return;   // 一次手势只切一条，防重复触发
+    navLock = now;
     i = Math.max(0, Math.min(total-1, i));
     feed.scrollTo({ top: i * feed.clientHeight, behavior: 'auto' });
   }
@@ -642,7 +646,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     }
     // 加载完还停在菜单/设置页、点了开始也没进入游戏的，跳过
     if (d.source === 'shot-player' && d.type === 'stuck'){
-      dropGame(d.key, 'shots:stuck');
+      dropGame(d.key, 'shots:stuck2');
       showChrome();
     }
   });
@@ -691,7 +695,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   // ---------- 7. init：先取适配清单，剔除横屏，可玩性高的排前面 ----------
   function boot(){
     try{
-      const stored = new Set(storedLand('shots:land').concat(storedLand('shots:external'), storedLand('shots:stuck')));
+      const stored = new Set(storedLand('shots:land').concat(storedLand('shots:external'), storedLand('shots:stuck2')));
       feedList = feedList.filter(function(g){
         const m = metaOf(g.path) || {};
         // 只收「像样的游戏」：人工/自动筛过的 q=1；剔除横屏、玩具类、纯拖动类

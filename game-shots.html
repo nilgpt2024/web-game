@@ -641,8 +641,10 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       const stored = new Set(storedLand('shots:land').concat(storedLand('shots:external'), storedLand('shots:stuck')));
       feedList = feedList.filter(function(g){
         const m = metaOf(g.path) || {};
-        // 需要拖动/拖拽操作的游戏与整屏竖划切换冲突，暂不进 Shots 流
-        return !m.land && !m.drag && !stored.has(cleanDir(g.path));
+        // 只收「像样的游戏」：人工/自动筛过的 q=1；剔除横屏、玩具类、纯拖动类
+        if (!m.q) return false;
+        if (m.drag && !m.kbd) return false;   // 纯触屏拖动会和上下滑打架；有键盘的可以靠摇杆玩
+        return !m.land && !stored.has(cleanDir(g.path));
       });
     }catch(e){}
     try{

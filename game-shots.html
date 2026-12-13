@@ -399,12 +399,25 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     });
     updateRail(i);
     resetStats();
-    // 只预热下一条的 HTML（不发请求执行游戏），避免两局同时跑导致卡顿
+    // 当前这局跑起来后，把下一条的 iframe 提前加载好（预热态：加载完即暂停），
+    // 滑过去时直接 resume，不用再等一次冷加载
     const nx = feedList[i + 1];
-    if (nx) { try{ fetch(playUrl(nx.path), { cache: 'force-cache' }); }catch(e){} }
+    if (nx){
+      if (warmTimer) clearTimeout(warmTimer);
+      warmTimer = setTimeout(function(){
+        if (current !== i) return;            // 用户已经滑走了就不预热了
+        const el = buildCard(i + 1);
+        if (!el) return;
+        const f = frameOf(el);
+        if (!f || (f.src && f.src !== 'about:blank')) return;   // 已经在加载/加载过
+        f.onload = function(){ kickFrame(f); };
+        f.src = playUrl(nx.path) + '&warm=1';
+      }, 700);
+    }
     updateHatCount();
   }
 
+  let warmTimer = null;
   function goTo(i){
     if (locked) return;
     i = Math.max(0, Math.min(total-1, i));

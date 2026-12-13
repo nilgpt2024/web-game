@@ -132,6 +132,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   var wantTilt = qs.get('tilt') === '1';
   var embed = qs.get('embed') === '1';             // 被 Game Shots 内嵌时隐藏自身工具条
   var wantLand = qs.get('o') === 'land';           // 强制横屏（画面旋转 90°）
+  var warm = qs.get('warm') === '1';                // 后台预热：加载完就暂停，等被滑到时再 resume
 
   q = q.replace(/^\/+/, '').replace(/\/index\.html$/, '');
   if (!q) { if (document.getElementById('sp-title')) document.getElementById('sp-title').textContent = 'No game selected'; return; }
@@ -501,9 +502,14 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
       gameDoc = gameWin.document;
       ready = true;
       spFinish();
-      showSwipeHint(4200);
+      if (!warm) showSwipeHint(4200);
       setTimeout(function(){ try{ gameWin.focus(); }catch(e){} }, 100);
       if (autoStart) post('start');
+      if (warm){
+        // 预热：开局后立刻冻结渲染循环，用户滑到这一条时再恢复，既不卡也不黑屏
+        setTimeout(function(){ post('pause'); }, 260);
+        setTimeout(function(){ post('pause'); }, 900);
+      }
       applyFit();
     }catch(e){
       // 跨域时无法注入，只能直接展示

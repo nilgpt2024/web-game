@@ -533,6 +533,11 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
       return;
     }
     if (d.type !== 'pause' && d.type !== 'resume') return;
+    // 预热卡第一次被滑到：从这一刻起才算真正开始，才允许“停在菜单页”判定
+    if (d.type === 'resume' && !armed){
+      armed = true;
+      armStuck();
+    }
     try{ if (gameWin) gameWin.postMessage({ type: d.type, source: 'game-shots' }, '*'); }catch(err){}
   });
 
@@ -803,8 +808,10 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     return false;
   }
   var stuckSent = false;
+  // 预热态（warm）是为了提前加载，游戏还没被用户看到，不能据此判定“停在菜单页”
+  var armed = !warm;
   function reportStuck(){
-    if (stuckSent) return;
+    if (!armed || stuckSent) return;
     var w = null;
     try{ w = frame.contentWindow; }catch(e){}
     if (!w) return;
@@ -813,7 +820,10 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
       try{ parent.postMessage({source:'shot-player', type:'stuck', key:q}, '*'); }catch(err){}
     }
   }
-  [6500, 9000].forEach(function(t){ setTimeout(reportStuck, t); });
+  function armStuck(){
+    [6500, 9000].forEach(function(t){ setTimeout(reportStuck, t); });
+  }
+  if (armed) armStuck();
 
   // ---------- 横屏游戏判定 ----------
   // Shots 流只做竖屏体验：画布宽高比 > 1.15 判定为横屏游戏，立即上报让上层跳过。

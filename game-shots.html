@@ -355,26 +355,49 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   }
 
   // 已加载游戏的短期缓存：来回滑时直接复用，不再重新加载
-  // 缓存窗口：够来回滑几条都不重载，同时控制在 6 个以内避免多局同时占内存
+  // 缓存窗口：来回滑几条都不重载。保留「当前 + 预热目标 + 最近 6 条」
   var KEEP = 6;
   var liveLru = [];
+  var warmIdx = -1;
+  function keepSet(){
+    var s = {};
+    if (current >= 0) s[current] = 1;
+    if (warmIdx >= 0) s[warmIdx] = 1;
+    for (var a = 0; a < liveLru.length && a < KEEP; a++) s[liveLru[a]] = 1;
+    return s;
+  }
+  function evictCard(idx){
+    var el = cards[idx];
+    if (!el) return;
+    var f = frameOf(el);
+    if (f && f.src && f.src !== 'about:blank'){
+      try{ f.contentWindow.postMessage({ type:'pause', source:'game-shots' }, '*'); }catch(e){}
+      f.src = 'about:blank';
+    }
+    el.remove();
+    cards[idx] = null;
+  }
+  function prune(){
+    var keep = keepSet();
+    cards.forEach(function(el, idx){
+      if (!el || keep[idx]) return;
+      evictCard(idx);
+    });
+  }
   function markLive(i){
     liveLru = liveLru.filter(function(x){ return x !== i; });
     liveLru.unshift(i);
-    while (liveLru.length > KEEP){
-      var j = liveLru.pop();
-      var el = cards[j];
-      if (!el) continue;
-      var f = frameOf(el);
-      if (f && f.src && f.src !== 'about:blank') f.src = 'about:blank';
-    }
+    if (liveLru.length > KEEP) liveLru.length = KEEP;
+    prune();
   }
 
   function activate(i){
     if (i === current) return;
     current = i;
+    warmIdx = -1;
     for (let k = i-1; k <= i+1; k++) if (k >= 0 && k < total) buildCard(k);
     markLive(i);
+    const keep = keepSet();
 
     cards.forEach(function(el, idx){
       if (!el) return;
@@ -390,12 +413,9 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
           // 复用已加载的页面：恢复渲染循环并把焦点交还，不再重放 start，避免重开一局
           try{ frame.contentWindow.postMessage({ type:'resume', source:'game-shots' }, '*'); frame.contentWindow.focus(); }catch(e){}
         }
-      } else if (liveLru.indexOf(idx) >= 0) {
+      } else if (keep[idx] === 1) {
         // 在缓存窗口内：保留页面但暂停渲染循环，避免后台多局同时占用 CPU
         try{ frame.contentWindow.postMessage({ type:'pause', source:'game-shots' }, '*'); }catch(e){}
-      } else {
-        // 超出缓存窗口的老游戏才清空，避免多局同时占用 CPU/GPU
-        if (frame.src && frame.src !== 'about:blank') frame.src = 'about:blank';
       }
     });
     updateRail(i);
@@ -415,6 +435,9 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
         if (!f || (f.src && f.src !== 'about:blank')) return;   // 已经在加载/加载过
         f.onload = function(){ kickFrame(f); };
         f.src = playUrl(g.path) + '&warm=1';
+        warmIdx = k;
+        liveLru = [k].concat(liveLru.filter(function(x){ return x !== k; }));
+        if (liveLru.length > KEEP) liveLru.length = KEEP;
       }, order ? 1300 : 120);
     });
     updateHatCount();
@@ -424,7 +447,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   function goTo(i){
     if (locked) return;
     i = Math.max(0, Math.min(total-1, i));
-    feed.scrollTo({ top: i * feed.clientHeight, behavior: 'smooth' });
+    feed.scrollTo({ top: i * feed.clientHeight, behavior: 'auto' });
   }
 
   // ---------- 锁定 / 横屏 / 摇杆开关 ----------

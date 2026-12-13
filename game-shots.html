@@ -55,6 +55,7 @@ button{font:inherit;color:inherit}
 .shot{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
 .shot-stage{position:absolute;inset:var(--hat-h) 0 0 0}
 .shot-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.shot-frame.loading{pointer-events:none}
 .shot-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .35s;overflow:hidden}
 .poster-img{position:absolute;inset:-8%;background-size:cover;background-position:center;
   filter:blur(3px) brightness(.62) saturate(1.1);z-index:0}
@@ -299,7 +300,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     const prevUrl = slug ? ('/games/'+slug+'/preview.webp') : '';
     el.innerHTML =
       '<div class="shot-stage">'+
-        '<iframe class="shot-frame" title="'+esc(g.name)+'" allow="fullscreen; gamepad; accelerometer; gyroscope; autoplay" allowfullscreen></iframe>'+
+        '<iframe class="shot-frame loading" title="'+esc(g.name)+'" allow="fullscreen; gamepad; accelerometer; gyroscope; autoplay" allowfullscreen></iframe>'+
         '<div class="shot-poster" style="'+posterBg+'">'+
           (prevUrl ? '<div class="poster-img" style="background-image:url(\''+prevUrl+'\')"></div><div class="poster-veil"></div>' : '')+
           '<div class="poster-icon">'+icon(g)+'</div>'+
@@ -419,7 +420,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
         let frame = frameOf(el);
         if (!frame){
           frame = document.createElement('iframe');
-          frame.className = 'shot-frame';
+          frame.className = 'shot-frame loading';
           frame.setAttribute('title', feedList[idx].name || '');
           el.querySelector('.shot-stage').appendChild(frame);
         }
@@ -640,10 +641,14 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     document.removeEventListener('pointerdown', once);
   }, { once:true });
 
+  var lastNavMsg = 0;
   // 游戏内左边缘上/下滑 → 切下一条（适配层转发）
   window.addEventListener('message', function(e){
     var d = e.data || {};
     if (d.source === 'shot-player' && d.type === 'nav'){
+      var tnow = Date.now();
+      if (tnow - lastNavMsg < 700) return;   // 一次手势只认一次，防正反连发
+      lastNavMsg = tnow;
       if (!locked) goTo(current + (d.dir > 0 ? 1 : -1));
     }
     // 适配层判定为横屏游戏 → 从竖屏流里剔除，并记住，下次不再出现
@@ -670,6 +675,11 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     }
     // 游戏内分数/关卡
     if (d.source === 'shot-player' && d.type === 'ready'){
+      // 加载完成才让 iframe 接管触摸；加载期由父页的整屏手势负责换条
+      try{
+        var fr = e.source && cards[current] ? frameOf(cards[current]) : null;
+        if (fr && fr.contentWindow === e.source) fr.classList.remove('loading');
+      }catch(err){}
       rememberSpeed(cleanDir(d.key || ''), d.ms);
     }
     if (d.source === 'shot-player' && d.type === 'stat'){

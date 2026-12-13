@@ -292,7 +292,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '    }catch(e){}',
     '  }',
     '  var BAD = /back|menu|setting|option|sound|music|mute|help|how ?to|instruction|credit|about|share|pause|resume|fullscreen|restart|replay|home|browse|directory|login|sign|profile|leaderboard|level select|language|中文/i;',
-    '  var GOOD = /^(play|start|begin|tap|click|cut|create|generate|quick|random|go|enter|continue|ready|solo|single|practice|launch|try|new game|play game|play now|1 player|vs (ai|computer))/i;',
+    '  var GOOD = /^(play|start|begin|tap|click|cut|create|generate|quick|random|go|enter|continue|ready|solo|single|practice|launch|try|new game|play game|play now|1 player|vs (ai|computer)|开始|开始游戏|点击开始|玩游戏|进入游戏|继续|启动)/i;',
     '  function label(el){',
     '    return ((el.textContent || "") + " " + (el.value || "") + " " + (el.getAttribute("aria-label") || "") + " " + (el.title || ""))',
     '      .replace(/\\s+/g, " ").trim().toLowerCase();',
@@ -835,7 +835,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
 
   // ---------- 开局失败检查：仍停在菜单/设置页就上报，交给 Shots 剔除 ----------
   var BADRE = /back|menu|setting|option|sound|music|mute|help|how to|instruction|credit|about|share|pause|resume|fullscreen|restart|replay|home|browse|directory|login|sign|profile|leaderboard|language|中文/i;
-  var GOODRE = /play|start|begin|cut|create|generate|quick|random|new game|continue|ready|solo|single|open campaign|campaign|scenario|select mode|1 player|vs (ai|computer)|ok|got it|next|skip/i;
+  var GOODRE = /play|start|begin|cut|create|generate|quick|random|new game|continue|ready|solo|single|open campaign|campaign|scenario|select mode|1 player|vs (ai|computer)|ok|got it|next|skip|开始|游戏|进入|继续|启动/i;
   function menuCtaIn(w, depth){
     if (!w || depth > 2) return false;
     try{

@@ -146,6 +146,14 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   .shot-desc{font-size:12.5px}
   .rail{right:6px}
 }
+
+/* 右侧换条按钮：手势被游戏吃掉时的兜底入口 */
+#stepRail{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:9;display:flex;flex-direction:column;gap:10px}
+#stepRail button{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);
+  background:rgba(20,22,28,.46);backdrop-filter:blur(10px);color:#fff;font-size:15px;line-height:1;
+  opacity:.5;transition:opacity .2s,transform .2s;display:flex;align-items:center;justify-content:center;padding:0}
+#stepRail button:active{opacity:1;transform:scale(.94)}
+#stepRail button:disabled{opacity:.22}
 </style>
 </head>
 
@@ -171,6 +179,11 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   <div class="hat-progress"><i id="progFill"></i></div>
 </header>
 
+
+<div id="stepRail">
+  <button id="stepPrev" aria-label="Previous game">▲</button>
+  <button id="stepNext" aria-label="Next game">▼</button>
+</div>
 <main id="feed" aria-label="Game Shots feed"></main>
 
 <aside class="rail" aria-label="Navigation">
@@ -419,6 +432,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       }
     });
     updateRail(i);
+    syncStepBtns();
     resetStats();
     // 当前这局跑起来后，把下一条的 iframe 提前加载好（预热态：加载完即暂停），
     // 滑过去时直接 resume，不用再等一次冷加载
@@ -444,6 +458,15 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   }
 
   const warmTimers = [];
+
+  var stepPrev = document.getElementById('stepPrev');
+  var stepNext = document.getElementById('stepNext');
+  function syncStepBtns(){
+    if (stepPrev) stepPrev.disabled = current <= 0;
+    if (stepNext) stepNext.disabled = current >= total - 1;
+  }
+  if (stepPrev) stepPrev.addEventListener('click', function(e){ e.stopPropagation(); goTo(current - 1); });
+  if (stepNext) stepNext.addEventListener('click', function(e){ e.stopPropagation(); goTo(current + 1); });
   var navLock = 0;
   function goTo(i){
     if (locked) return;

@@ -15,9 +15,34 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
 #stage.rot{width:100vh;height:100vw;top:0;left:0;right:auto;bottom:auto;transform-origin:top left;
   transform:rotate(90deg) translateY(-100%);}
 #frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-#splash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0910;
-  font-size:14px;color:#9a93b3;z-index:5;transition:opacity .3s}
+#splash{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;background:#0b0910;
+  z-index:5;transition:opacity .35s ease;overflow:hidden}
 #splash.hide{opacity:0;pointer-events:none}
+/* 预览图先铺满，再叠一层蒙版，绝不黑屏 */
+#sp-bg{position:absolute;inset:-12%;background-image:linear-gradient(135deg,#1b1630,#2a2140 45%,#101626);
+  background-size:cover;background-position:center;
+  filter:blur(16px) saturate(1.1) brightness(.9);transform:scale(1.08);transition:filter .4s}
+#sp-shot{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;
+  opacity:1}
+#sp-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,5,12,.06),rgba(6,5,12,.18) 45%,rgba(6,5,12,.80))}
+#sp-box{position:relative;z-index:2;margin-bottom:calc(64px + var(--safe-b));width:min(78vw,300px);display:flex;flex-direction:column;align-items:center;
+  gap:10px;padding:18px 20px 16px;border-radius:18px;background:rgba(14,12,22,.55);
+  border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 18px 46px rgba(0,0,0,.45)}
+#sp-spin{position:relative;width:34px;height:34px}
+#sp-spin i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,255,255,.14)}
+#sp-spin b{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:#8f7dff;
+  border-right-color:#5ce0c8;animation:sp-spin .85s linear infinite}
+@keyframes sp-spin{to{transform:rotate(360deg)}}
+#sp-title{font-size:13px;font-weight:700;letter-spacing:.3px;color:#ece7ff;text-align:center}
+#sp-tip{font-size:11px;color:rgba(215,208,240,.72);text-align:center;min-height:14px}
+#sp-track{width:100%;height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+#sp-fill{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#6c5cff,#8f7dff 45%,#5ce0c8);transition:width .28s ease}
+#sp-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+  transform:translateX(-100%);animation:sp-shine 1.15s linear infinite}
+@keyframes sp-shine{to{transform:translateX(100%)}}
+#sp-pct{font-size:11px;font-weight:700;color:#a9f0e2;letter-spacing:.5px}
 #swipeHint{position:fixed;left:50%;bottom:calc(14px + var(--safe-b));transform:translateX(-50%);z-index:11;
   display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.45);
   color:#d9d3ea;font-size:12px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .5s;white-space:nowrap}
@@ -64,7 +89,18 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
 </head>
 <body>
 <div id="stage"><iframe id="frame" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope" allowfullscreen></iframe></div>
-<div id="splash">Loading…</div>
+<div id="splash">
+  <div id="sp-bg"></div>
+  <div id="sp-shot"></div>
+  <div id="sp-veil"></div>
+  <div id="sp-box">
+    <div id="sp-spin"><i></i><b></b></div>
+    <div id="sp-title">Loading game…</div>
+    <div id="sp-tip">Warming up the engine</div>
+    <div id="sp-track"><i id="sp-fill"></i></div>
+    <div id="sp-pct">0%</div>
+  </div>
+</div>
 <div id="pad">
   <div id="stick">
     <div id="stick-base">
@@ -97,7 +133,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   var wantLand = qs.get('o') === 'land';           // 强制横屏（画面旋转 90°）
 
   q = q.replace(/^\/+/, '').replace(/\/index\.html$/, '');
-  if (!q) { document.getElementById('splash').textContent = 'Missing game'; return; }
+  if (!q) { if (document.getElementById('sp-title')) document.getElementById('sp-title').textContent = 'No game selected'; return; }
   // 路径形如 games/<Cat>/<slug>，可附 /play
   var base = '/games/' + q.replace(/^games\//, '') + '/';
   if (entry === 'play' && !/\/play$/.test(base)) base += 'play/';
@@ -105,6 +141,48 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
 
   var frame = document.getElementById('frame');
   var splash = document.getElementById('splash');
+
+  // ---- 加载态：先用预览图铺底，再显示"努力加载中"的进度 ----
+  var spFill = document.getElementById('sp-fill'), spPct = document.getElementById('sp-pct');
+  var spTip = document.getElementById('sp-tip'), spTitle = document.getElementById('sp-title');
+  var TIPS = ['Preparing the scene', 'Loading art & sound', 'Setting up controls', 'Almost ready to play'];
+  var spProg = 0, spTimer = null, spTipStep = 0, spDone = false;
+  (function(){
+    var url = base + 'preview.webp';
+    var bg = document.getElementById('sp-bg'), shot = document.getElementById('sp-shot');
+    if (bg) bg.style.backgroundImage = 'url("' + url + '")';
+    if (shot) shot.style.backgroundImage = 'url("' + url + '")';
+  })();
+  function spPaint(){
+    if (spFill) spFill.style.width = spProg.toFixed(1) + '%';
+    if (spPct) spPct.textContent = Math.round(spProg) + '%';
+  }
+  function spStart(){
+    spDone = false; spProg = 6; spPaint();
+    clearInterval(spTimer); spTipStep = 0;
+    if (spTip) spTip.textContent = TIPS[0];
+    if (spTitle) spTitle.textContent = 'Loading game…';
+    spTimer = setInterval(function(){
+      // 一直向前走，越接近完成涨得越慢，看起来"很努力"又"马上就好"
+      var gap = 93 - spProg;
+      spProg += Math.max(0.45, gap * 0.05);
+      if (spProg > 93) spProg = 93;
+      spPaint();
+      spTipStep++;
+      if (spTip && spTipStep % 4 === 0){
+        spTip.textContent = TIPS[Math.floor(spTipStep / 4) % TIPS.length];
+      }
+    }, 240);
+  }
+  spStart();
+  function spFinish(){
+    if (spDone) return;
+    spDone = true;
+    clearInterval(spTimer);
+    spProg = 100; spPaint();
+    if (spTip) spTip.textContent = 'Ready — have fun';
+    setTimeout(function(){ splash.classList.add('hide'); }, 240);
+  }
   var pad = document.getElementById('pad');
   var tipEl = document.getElementById('tip');
   var swipeHintEl = document.getElementById('swipeHint');
@@ -421,7 +499,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
       injectInto(gameWin, 0);
       gameDoc = gameWin.document;
       ready = true;
-      splash.classList.add('hide');
+      spFinish();
       showSwipeHint(4200);
       setTimeout(function(){ try{ gameWin.focus(); }catch(e){} }, 100);
       if (autoStart) post('start');
@@ -429,7 +507,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     }catch(e){
       // 跨域时无法注入，只能直接展示
       ready = true;
-      splash.classList.add('hide');
+      spFinish();
     }
   }
 
@@ -509,7 +587,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     try{ parent.postMessage({source:'shot-player', type:'ready', ms: Date.now() - t0, key: q}, '*'); }catch(e){}
     setTimeout(function(){ try{ scanNative(); hideNative(padOn); }catch(e){} }, 900);
     splash.classList.remove('hide');
-    splash.textContent = 'Loading…';
+    spStart();
     // 同源即可注入；加载完成后再等一帧让游戏初始化
     setTimeout(inject, 120);
     setTimeout(function(){ if (autoStart) post('start'); }, 900);
@@ -738,7 +816,8 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     reportedAspect = true;
     if (ar > 1.15){
       try{ parent.postMessage({source:'shot-player', type:'land', ar:ar, key:q}, '*'); }catch(e){}
-      splash.textContent = 'Landscape game — skipping…';
+      if (spTitle) spTitle.textContent = 'Landscape game — not supported';
+      if (spTip) spTip.textContent = 'Swipe to the next one';
     }
   }
   window.addEventListener('message', function(e){

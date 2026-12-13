@@ -521,10 +521,21 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     try{ w.__shotStarted = w.__shotStarted || 0; }catch(e){}
   }
 
+  // 有些游戏会自己整页刷新/跳转到内层页面，刷新后注入的手势监听就没了。
+  // 定时轻量复查（只查标记位），发现丢了就补注入，保证整屏上下滑永远可用。
+  var hookBeat = null;
+  function startHookBeat(){
+    if (hookBeat) return;
+    hookBeat = setInterval(function(){
+      try{ if (gameWin) injectInto(gameWin, 0); }catch(e){}
+    }, 800);
+  }
+
   function inject(){
     try{
       gameWin = frame.contentWindow;
       injectInto(gameWin, 0);
+      startHookBeat();
       gameDoc = gameWin.document;
       ready = true;
       spFinish();

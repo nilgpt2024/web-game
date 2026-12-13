@@ -468,6 +468,28 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
 
   var stepPrev = document.getElementById('stepPrev');
   var stepNext = document.getElementById('stepNext');
+  // 个别游戏会整页刷新或自建全屏手势，导致适配层注入失效、整屏上下滑失灵。
+  // 这里定期体检当前这局：注入不在时把 iframe 的触摸交给父页处理，滑走照样有效。
+  setInterval(function(){
+    var el = cards[current];
+    if (!el) return;
+    var f = frameOf(el);
+    if (!f) return;
+    var ok = false;
+    try{
+      var w = f.contentWindow;
+      ok = !!(w && w.__shotAdapter);
+      if (!ok && w && w.frames){
+        for (var i = 0; i < w.frames.length; i++){
+          try{ if (w.frames[i].__shotAdapter) { ok = true; break; } }catch(e){}
+        }
+      }
+    }catch(e){ ok = false; }
+    // 注入在 → 交还给游戏；注入丢失（游戏自刷新/自建全屏手势）→ 收回触摸，父页接管换条
+    if (ok) f.classList.remove('loading');
+    else if (f.dataset.ready === '1') f.classList.add('loading');
+  }, 700);
+
   function syncStepBtns(){
     if (stepPrev) stepPrev.disabled = current <= 0;
     if (stepNext) stepNext.disabled = current >= total - 1;
@@ -678,7 +700,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       // 加载完成才让 iframe 接管触摸；加载期由父页的整屏手势负责换条
       try{
         var fr = e.source && cards[current] ? frameOf(cards[current]) : null;
-        if (fr && fr.contentWindow === e.source) fr.classList.remove('loading');
+        if (fr && fr.contentWindow === e.source){ fr.classList.remove('loading'); fr.dataset.ready = '1'; }
       }catch(err){}
       rememberSpeed(cleanDir(d.key || ''), d.ms);
     }

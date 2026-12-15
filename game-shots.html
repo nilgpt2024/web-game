@@ -664,14 +664,18 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     }
     // 适配层判定为横屏游戏 → 当条直接换掉，并记住，之后不再出现
     if (d.source === 'shot-player' && d.type === 'land'){
-      // 适配层只报宽高比，由这里分级处理：真正 16:9 的踢掉，4:3 之类的留着但提示可转横屏
+      // 适配层只报宽高比，由这里分级处理：窄的照常竖屏玩；16:9 类自动切成横屏模式，转手机即满屏
       const ar = Number(d.ar) || 0;
-      try{ (window.__SHOT_AR = window.__SHOT_AR || {})[String(d.key||'').replace(/^games\//,'')] = ar; }catch(err){}
-      if (ar > 1.55){
-        dropGame(d.key, 'shots:land');
-        hintText.textContent = 'Skipped a wide-screen game';
-      }else{
-        hintText.textContent = 'Tip: tap ⟳ for a wider view';
+      const key = String(d.key || '').replace(/^games\//, '');
+      let idx = -1;
+      for (let k = 0; k < feedList.length; k++){ if (cleanDir(feedList[k].path) === key){ idx = k; break; } }
+      const el = idx >= 0 ? cards[idx] : null;
+      if (el && ar > 1.55 && el.dataset.land !== '1'){
+        el.dataset.land = '1';
+        if (idx === current){ rotBtn.classList.add('on'); reloadActive(); }
+      }
+      if (idx === current){
+        hintText.textContent = ar > 1.55 ? 'Turn your phone sideways — landscape game' : 'Swipe up to try the next game';
       }
       showChrome();
     }

@@ -773,23 +773,21 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   // 判定依据：shots/manifest.json 中 score>=5（适配层跑通、无起始页、能自动进游戏）且人工复核过
   const SHOTS_TRUSTED = [
     // Arcade
-    'Arcade/Block-Drop','Arcade/Chain-Reaction','Arcade/Fling','Arcade/Hummingbird',
-    'Arcade/Icy-Tower','Arcade/Kurve','Arcade/Mini-Tower-Defense','Arcade/Missile-Command',
+    'Arcade/Block-Drop','Arcade/Chain-Reaction','Arcade/Fling',
+    'Arcade/Icy-Tower','Arcade/Mini-Tower-Defense','Arcade/Missile-Command',
     'Arcade/Obstacle-Dodge','Arcade/Peggle','Arcade/Pingu-Throw','Arcade/Pulseforge',
     'Arcade/Qix','Arcade/Stack-Tower','Arcade/Void-Runner','Arcade/Worms',
     'Arcade/turbo-kart-rally','Arcade/Jump-Game','Arcade/Downhill-Dreamer',
-    'Arcade/Magic-Carpet-Wizard','Arcade/Artillery',
+    'Arcade/Artillery',
     // Action
-    'Action/Ink-Raiders','Action/hellcat','Action/amagiri','Action/voxel-musou',
-    'Action/Emoji-Horde-Survival','FPS/Doodle-District',
+    'Action/amagiri','Action/voxel-musou','Action/Emoji-Horde-Survival',
     // Puzzle
-    'Puzzle/Escape-the-Maze','Puzzle/Nine-Holes','Puzzle/floodline','Puzzle/line-trap',
+    'Puzzle/Escape-the-Maze','Puzzle/Nine-Holes','Puzzle/floodline',
     'Puzzle/Tilt-Maze','Puzzle/Color-Flood','Puzzle/Jigsaw-HTML',
     // Casual
     'Casual/Emoji-Match-Three','Casual/Fishing','Casual/Menagerie',
     // Astra
-    'Astra/Melon-Lab','Astra/Mosswing','Astra/Race-Jimothy','Astra/Dual-Realms',
-    'Astra/Apex-Club','Astra/Thunderfall'
+    'Astra/Melon-Lab','Astra/Mosswing','Astra/Race-Jimothy','Astra/Dual-Realms','Astra/Thunderfall'
   ];
   function boot(){
     try{

@@ -747,13 +747,37 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   }
 
   // ---------- 7. init：先取适配清单，剔除横屏，可玩性高的排前面 ----------
+  // 人工白名单：只保留「确实能开局就玩 + 有实际玩法」的游戏
+  // 判定依据：shots/manifest.json 中 score>=5（适配层跑通、无起始页、能自动进游戏）且人工复核过
+  const SHOTS_TRUSTED = [
+    // Arcade
+    'Arcade/Block-Drop','Arcade/Chain-Reaction','Arcade/Fling','Arcade/Hummingbird',
+    'Arcade/Icy-Tower','Arcade/Kurve','Arcade/Mini-Tower-Defense','Arcade/Missile-Command',
+    'Arcade/Obstacle-Dodge','Arcade/Peggle','Arcade/Pingu-Throw','Arcade/Pulseforge',
+    'Arcade/Qix','Arcade/Stack-Tower','Arcade/Void-Runner','Arcade/Worms',
+    'Arcade/turbo-kart-rally','Arcade/Jump-Game','Arcade/Downhill-Dreamer',
+    'Arcade/Magic-Carpet-Wizard','Arcade/Artillery',
+    // Action
+    'Action/Ink-Raiders','Action/hellcat','Action/amagiri','Action/voxel-musou',
+    'Action/Emoji-Horde-Survival','FPS/Doodle-District',
+    // Puzzle
+    'Puzzle/Escape-the-Maze','Puzzle/Nine-Holes','Puzzle/floodline','Puzzle/line-trap',
+    'Puzzle/Tilt-Maze','Puzzle/Color-Flood','Puzzle/Jigsaw-HTML',
+    // Casual
+    'Casual/Emoji-Match-Three','Casual/Fishing','Casual/Menagerie',
+    // Astra
+    'Astra/Melon-Lab','Astra/Mosswing','Astra/Race-Jimothy','Astra/Dual-Realms',
+    'Astra/Apex-Club','Astra/Thunderfall'
+  ];
   function boot(){
     try{
       const stored = new Set(storedLand('shots:land').concat(storedLand('shots:external'), storedLand('shots:stuck2')));
       feedList = feedList.filter(function(g){
         const m = metaOf(g.path) || {};
-        // 只收「像样的游戏」：人工/自动筛过的 q=1；剔除横屏、玩具类、纯拖动类
-        if (!m.q) return false;
+        // 先过适配线：score>=5 才是真正「点开就能玩」的（之前用 q 标记，混进了开局卡住/一屏静止的残次品）
+        if ((m.score || 0) < 5) return false;
+        // 再过人工白名单：剔除玩具、演示、没玩法的条目
+        if (SHOTS_TRUSTED.indexOf(cleanDir(g.path)) < 0) return false;
         if (m.drag && !m.kbd) return false;   // 纯触屏拖动会和上下滑打架；有键盘的可以靠摇杆玩
         return !m.land && !stored.has(cleanDir(g.path));
       });

@@ -409,6 +409,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       if (!el) return;
       const on = idx === i;
       el.classList.toggle('active', on);
+      if (on && rotBtn) rotBtn.classList.toggle('on', el.dataset.land === '1');
       if (on) {
         let frame = frameOf(el);
         if (!frame){

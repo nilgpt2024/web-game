@@ -775,6 +775,20 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
         return wa - wb;
       });
     }catch(e){}
+    // 每次打开都重新洗牌：不再总是同一批游戏抢在最前面被加载
+    for (let i = feedList.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = feedList[i]; feedList[i] = feedList[j]; feedList[j] = t;
+    }
+    // 尽量别让连续两次打开的第一款是同一个
+    try{
+      const lastFirst = localStorage.getItem('shots:first');
+      if (lastFirst && feedList.length > 1 && cleanDir(feedList[0].path) === lastFirst){
+        const j = 1 + Math.floor(Math.random() * (feedList.length - 1));
+        const t = feedList[0]; feedList[0] = feedList[j]; feedList[j] = t;
+      }
+      if (feedList[0]) localStorage.setItem('shots:first', cleanDir(feedList[0].path));
+    }catch(e){}
     total = feedList.length;
     updateHatCount();
     if (total === 0) {

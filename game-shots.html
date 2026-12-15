@@ -498,6 +498,11 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   // ---------- 锁定 / 横屏 / 摇杆开关 ----------
   let locked = false;
   let padOn = false;
+  // 用户在当前卡片上动过手，就认为这局已经在玩，不再按「停在菜单」把它摘掉
+  document.addEventListener('pointerdown', function(){
+    const el = cards[current];
+    if (el) el.dataset.touched = '1';
+  }, { capture:true, passive:true });
   function activeFrame(){ const el = cards[current]; return el ? frameOf(el) : null; }
   function postActive(msg){
     const f = activeFrame();
@@ -709,8 +714,16 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     // 加载完还停在菜单/设置页、点了开始也没进入游戏的：只记账，不原地抽卡
     // （原地删除会让整条流位移、正在划的手势错位，下次进入时再过滤掉）
     if (d.source === 'shot-player' && d.type === 'stuck'){
-      const dir = String(d.key || '').replace(/^games\//, '');
-      if (dir) rememberLand(dir, 'shots:stuck2');
+      // 加载完还停在菜单/开始页的，说明没法「点开即玩」；用户已经在动的不动它
+      const el = cards[current];
+      if (el && el.dataset.touched !== '1'){
+        dropGame(d.key, 'shots:stuck2');
+        hintText.textContent = 'Skipped a menu-only game';
+        showChrome();
+      }else{
+        const dir = String(d.key || '').replace(/^games\//, '');
+        if (dir) rememberLand(dir, 'shots:stuck2');
+      }
     }
   });
 

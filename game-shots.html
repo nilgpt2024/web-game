@@ -148,13 +148,8 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   .rail{right:6px}
 }
 
-/* 右侧换条按钮：手势被游戏吃掉时的兜底入口 */
-#stepRail{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:9;display:flex;flex-direction:column;gap:10px}
-#stepRail button{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.18);
-  background:rgba(20,22,28,.46);backdrop-filter:blur(10px);color:#fff;font-size:15px;line-height:1;
-  opacity:.5;transition:opacity .2s,transform .2s;display:flex;align-items:center;justify-content:center;padding:0}
-#stepRail button:active{opacity:1;transform:scale(.94)}
-#stepRail button:disabled{opacity:.22}
+/* 换条入口只保留右侧 rail（↑ 圆点 ↓），不再叠加第二套上下箭头 */
+.rail-btn:disabled{opacity:.22;pointer-events:none}
 </style>
 </head>
 
@@ -182,10 +177,6 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
 </header>
 
 
-<div id="stepRail">
-  <button id="stepPrev" aria-label="Previous game">▲</button>
-  <button id="stepNext" aria-label="Next game">▼</button>
-</div>
 <main id="feed" aria-label="Game Shots feed"></main>
 
 <aside class="rail" aria-label="Navigation">
@@ -441,7 +432,6 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       }
     });
     updateRail(i);
-    syncStepBtns();
     resetStats();
     // 当前这局跑起来后，把下一条的 iframe 提前加载好（预热态：加载完即暂停），
     // 滑过去时直接 resume，不用再等一次冷加载
@@ -468,8 +458,6 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
 
   const warmTimers = [];
 
-  var stepPrev = document.getElementById('stepPrev');
-  var stepNext = document.getElementById('stepNext');
   // 个别游戏会整页刷新或自建全屏手势，导致适配层注入失效、整屏上下滑失灵。
   // 这里定期体检当前这局：注入不在时把 iframe 的触摸交给父页处理，滑走照样有效。
   setInterval(function(){
@@ -492,12 +480,10 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     else if (f.dataset.ready === '1') f.classList.add('loading');
   }, 700);
 
-  function syncStepBtns(){
-    if (stepPrev) stepPrev.disabled = current <= 0;
-    if (stepNext) stepNext.disabled = current >= total - 1;
+  function syncNavBtns(){
+    if (prevBtn) prevBtn.disabled = current <= 0;
+    if (nextBtn) nextBtn.disabled = current >= total - 1;
   }
-  if (stepPrev) stepPrev.addEventListener('click', function(e){ e.stopPropagation(); goTo(current - 1); });
-  if (stepNext) stepNext.addEventListener('click', function(e){ e.stopPropagation(); goTo(current + 1); });
   var navLock = 0;
   function goTo(i){
     if (locked) return;
@@ -575,6 +561,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       dotsEl.appendChild(d);
     }
     hintText.textContent = i < total-1 ? 'Swipe up to try the next game' : 'You reached the end — tap a game to replay';
+    syncNavBtns();
   }
 
   // ---------- 3. scroll → active card ----------

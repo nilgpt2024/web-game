@@ -662,13 +662,11 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       lastNavMsg = tnow;
       if (!locked) goTo(current + (d.dir > 0 ? 1 : -1));
     }
-    // 适配层判定为横屏游戏 → 从竖屏流里剔除，并记住，下次不再出现
+    // 适配层判定为横屏游戏 → 当条直接换掉，并记住，之后不再出现
     if (d.source === 'shot-player' && d.type === 'land'){
-      // 只记账，不原地抽卡：抽卡会让下面的卡片整体前移一格，用户正在划的手势就错位了。
-      // 这次的卡片照常留着（能玩就玩），下次进流时再按记录过滤掉。
-      const dir = String(d.key || '').replace(/^games\//, '');
-      if (dir) rememberLand(dir, 'shots:land');
-      hintText.textContent = 'Wide-screen game — best in landscape';
+      // 竖屏流里只留竖屏能玩的：横屏游戏不等用户划，直接摘卡换下一条（dropGame 内已记账）
+      dropGame(d.key, 'shots:land');
+      hintText.textContent = 'Skipped a wide-screen game';
       showChrome();
     }
     // 只能在原站/外链玩、不能在流里直接开局的，也剔除

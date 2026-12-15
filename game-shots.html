@@ -664,9 +664,15 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     }
     // 适配层判定为横屏游戏 → 当条直接换掉，并记住，之后不再出现
     if (d.source === 'shot-player' && d.type === 'land'){
-      // 竖屏流里只留竖屏能玩的：横屏游戏不等用户划，直接摘卡换下一条（dropGame 内已记账）
-      dropGame(d.key, 'shots:land');
-      hintText.textContent = 'Skipped a wide-screen game';
+      // 适配层只报宽高比，由这里分级处理：真正 16:9 的踢掉，4:3 之类的留着但提示可转横屏
+      const ar = Number(d.ar) || 0;
+      try{ (window.__SHOT_AR = window.__SHOT_AR || {})[String(d.key||'').replace(/^games\//,'')] = ar; }catch(err){}
+      if (ar > 1.55){
+        dropGame(d.key, 'shots:land');
+        hintText.textContent = 'Skipped a wide-screen game';
+      }else{
+        hintText.textContent = 'Tip: tap ⟳ for a wider view';
+      }
       showChrome();
     }
     // 只能在原站/外链玩、不能在流里直接开局的，也剔除

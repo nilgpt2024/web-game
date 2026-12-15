@@ -151,11 +151,13 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     try{ parent.postMessage({ type:'nav', dir:dir, source:'shot-player' }, '*'); }catch(err){}
   }
   document.addEventListener('touchstart', function(e){
-    var t = e.changedTouches[0]; gSY = t.clientY; gSX = t.clientX;
+    var t = e.changedTouches && e.changedTouches[0]; if (!t) return;
+    gSY = t.clientY; gSX = t.clientX;
   }, {capture:true, passive:true});
   document.addEventListener('touchend', function(e){
     if (gSY === null) return;
-    var t = e.changedTouches[0], dy = t.clientY - gSY, dx = t.clientX - gSX;
+    var t = e.changedTouches && e.changedTouches[0]; if (!t) return;
+    var dy = t.clientY - gSY, dx = t.clientX - gSX;
     gSY = null; gSX = null;
     if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 2) askNav(dy < 0 ? 1 : -1);
   }, {capture:true, passive:true});
@@ -567,12 +569,13 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '  }',
     '  // 捕获阶段监听：游戏内部 stopPropagation 也拦不住换条手势',
     '  win.addEventListener("touchstart", function(e){',
-    '    var t = e.changedTouches[0];',
+    '    var t = e.changedTouches && e.changedTouches[0]; if (!t) return;',
     '    sy = t.clientY; sx = t.clientX;',
     '  }, {capture:true, passive:true});',
     '  win.addEventListener("touchend", function(e){',
     '    if (sy === null) { return; }',
-    '    var t = e.changedTouches[0], dy = t.clientY - sy, dx = t.clientX - sx;',
+    '    var t = e.changedTouches && e.changedTouches[0]; if (!t) return;',
+    '    var dy = t.clientY - sy, dx = t.clientX - sx;',
     '    sy = null; sx = null;',
     '    // 整屏竖向滑动即可换游戏（横向滑动留给游戏内的拖拽操作）',
     '    if (Math.abs(dy) > 80 && Math.abs(dy) > Math.abs(dx) * 2) nav(dy < 0 ? 1 : -1);',

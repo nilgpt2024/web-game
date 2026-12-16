@@ -972,15 +972,14 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   if (armed) armStuck();
 
   // ---------- 横屏游戏判定 ----------
-  // Shots 流只做竖屏体验：画布宽高比 > 1.15 判定为横屏游戏，立即上报让上层跳过。
+  // Shots 流只做竖屏：万一混进横屏页面，直接上报让上层静默摘掉，
+  // 绝不在屏幕上弹“请横屏/不支持”之类的提示打断刷游戏的节奏。
   var reportedAspect = false;
   function reportAspect(ar){
     if (reportedAspect) return;
     reportedAspect = true;
     if (ar > 1.15){
       try{ parent.postMessage({source:'shot-player', type:'land', ar:ar, key:q}, '*'); }catch(e){}
-      if (spTitle) spTitle.textContent = 'Landscape game — not supported';
-      if (spTip) spTip.textContent = 'Swipe to the next one';
     }
   }
   window.addEventListener('message', function(e){

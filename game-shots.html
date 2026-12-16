@@ -247,7 +247,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   // 适配层清单（shots/manifest.json 由审计脚本生成）
   // pad=1 键盘游戏已加虚拟手柄；tilt=1 支持倾斜；entry=play 走真实构建入口
   // 首屏 33 款的适配参数内置，避免等 manifest 往返（后台仍会拉全量清单覆盖）
-  const SHOT_META_SEED = {"Arcade/Block-Drop":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":117.2,"kbd":1,"drag":0,"q":1},"Arcade/Chain-Reaction":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":55.2,"kbd":0,"drag":0,"q":1},"Arcade/Fling":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":141.8,"kbd":1,"drag":0,"q":1},"Arcade/Icy-Tower":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":51.2,"kbd":1,"drag":1,"q":1},"Arcade/Mini-Tower-Defense":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":86.4,"kbd":0,"drag":0,"q":1},"Arcade/Missile-Command":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":89.0,"kbd":0,"drag":0,"q":1},"Arcade/Obstacle-Dodge":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":74.5,"kbd":1,"drag":0,"q":1},"Arcade/Peggle":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":84.5,"kbd":1,"drag":0,"q":1},"Arcade/Pingu-Throw":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":97.2,"kbd":0,"drag":0,"q":1},"Arcade/Pulseforge":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":142.1,"kbd":1,"drag":0,"q":1},"Arcade/Qix":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":45.9,"kbd":1,"drag":1,"q":1},"Arcade/Stack-Tower":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":46.1,"kbd":1,"drag":0,"q":1},"Arcade/Void-Runner":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":47.4,"kbd":1,"drag":1,"q":1},"Arcade/Worms":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":145.2,"kbd":1,"drag":0,"q":1},"Arcade/turbo-kart-rally":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":495.4,"kbd":1,"drag":1,"q":1},"Arcade/Jump-Game":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":88.9,"kbd":1,"drag":1},"Arcade/Downhill-Dreamer":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":88.6,"kbd":1,"drag":0},"Arcade/Artillery":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":53.7,"kbd":1,"drag":0},"Action/amagiri":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":1426.0,"kbd":1,"drag":1,"q":1},"Action/Emoji-Horde-Survival":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":138.2,"kbd":1,"drag":0},"Puzzle/Escape-the-Maze":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":184.7,"kbd":1,"drag":1,"q":1},"Puzzle/Nine-Holes":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":72.2,"kbd":1,"drag":1,"q":1},"Puzzle/Tilt-Maze":{"pad":0,"tilt":1,"entry":"","land":0,"shot":1,"score":6,"canvas":1,"touch":1,"w":64.6,"kbd":1,"drag":0},"Puzzle/Color-Flood":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":69.1,"kbd":0,"drag":0,"x":1},"Puzzle/Jigsaw-HTML":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":57.5,"kbd":0,"drag":0,"x":1},"Casual/Emoji-Match-Three":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":107.9,"kbd":0,"drag":0,"q":1},"Casual/Fishing":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":125.5,"kbd":0,"drag":0,"q":1},"Casual/Menagerie":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":88.6,"kbd":0,"drag":0,"x":1},"Astra/Melon-Lab":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":5141.2,"kbd":0,"drag":0,"x":1},"Astra/Mosswing":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":692.9,"kbd":1,"drag":0,"x":1},"Astra/Race-Jimothy":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":43.6,"kbd":0,"drag":0,"x":1},"Astra/Dual-Realms":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":2165.2,"kbd":1,"drag":1,"q":1},"Astra/Thunderfall":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":129.7,"kbd":0,"drag":0,"q":1}};
+  const SHOT_META_SEED = {"Astra/Mosswing":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":692.9,"kbd":1,"drag":0,"x":1},"Astra/Dual-Realms":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":2165.2,"kbd":1,"drag":1,"q":1},"Arcade/Icy-Tower":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":51.2,"kbd":1,"drag":1,"q":1},"Arcade/Jump-Game":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":88.9,"kbd":1,"drag":1},"Arcade/Downhill-Dreamer":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":88.6,"kbd":1,"drag":0},"Arcade/Stack-Tower":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":46.1,"kbd":1,"drag":0,"q":1},"Arcade/Peggle":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":84.5,"kbd":1,"drag":0,"q":1},"Arcade/Pingu-Throw":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":97.2,"kbd":0,"drag":0,"q":1},"Arcade/Missile-Command":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":89.0,"kbd":0,"drag":0,"q":1},"Arcade/Pulseforge":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":142.1,"kbd":1,"drag":0,"q":1},"Arcade/Artillery":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":53.7,"kbd":1,"drag":0},"Arcade/Mini-Tower-Defense":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":86.4,"kbd":0,"drag":0,"q":1},"Casual/Fishing":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":125.5,"kbd":0,"drag":0,"q":1},"Casual/Emoji-Match-Three":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":107.9,"kbd":0,"drag":0,"q":1},"Puzzle/Nine-Holes":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":72.2,"kbd":1,"drag":1,"q":1},"Puzzle/Escape-the-Maze":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":184.7,"kbd":1,"drag":1,"q":1},"Puzzle/Tilt-Maze":{"pad":0,"tilt":1,"entry":"","land":0,"shot":1,"score":6,"canvas":1,"touch":1,"w":64.6,"kbd":1,"drag":0},"Puzzle/Color-Flood":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":69.1,"kbd":0,"drag":0,"x":1}};
   let SHOT_META = SHOT_META_SEED;
   function cleanDir(p){
     return p.replace(/\/index\.html$/i, '').replace(/^games\//, '').replace(/^\/+|\/+$/g, '');
@@ -263,7 +263,9 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     qs.set('g', 'games/' + key);
     qs.set('embed', '1');
     if (m.entry === 'play') qs.set('entry', 'play');
-    if (m.pad || m.touch === 0 || m.kbd) qs.set('pad', '1');
+    // 摇杆只在清单里显式要求时才注入；绝不再按“键盘游戏”批量加，
+    // 否则就会出现“游戏自带按键 + 外面又套一层摇杆”的双重控制。
+    if (m.pad) qs.set('pad', '1');
     if (m.tilt) qs.set('tilt', '1');
     return '/shots/play.html?' + qs.toString();
   }
@@ -295,11 +297,11 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     const prevUrl = slug ? ('/games/'+slug+'/preview.webp') : '';
     el.innerHTML =
       '<div class="shot-stage">'+
-        '<iframe class="shot-frame loading" title="'+esc(g.name)+'" allow="fullscreen; gamepad; accelerometer; gyroscope; autoplay" allowfullscreen></iframe>'+
+        '<iframe class="shot-frame loading" title="'+esc(shotName(g))+'" allow="fullscreen; gamepad; accelerometer; gyroscope; autoplay" allowfullscreen></iframe>'+
         '<div class="shot-poster" style="'+posterBg+'">'+
           (prevUrl ? '<div class="poster-img" style="background-image:url(\''+prevUrl+'\')"></div><div class="poster-veil"></div>' : '')+
           '<div class="poster-icon">'+icon(g)+'</div>'+
-          '<div class="poster-name">'+esc(g.name)+'</div>'+
+          '<div class="poster-name">'+esc(shotName(g))+'</div>'+
           '<div class="poster-desc">'+esc(g.desc||'')+'</div>'+
           '<div class="poster-spinner" aria-label="Loading"></div>'+
         '</div>'+
@@ -777,26 +779,55 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   }
 
   // ---------- 7. init：先取适配清单，剔除横屏，可玩性高的排前面 ----------
-  // 人工白名单：只保留「确实能开局就玩 + 有实际玩法」的游戏
-  // 判定依据：shots/manifest.json 中 score>=5（适配层跑通、无起始页、能自动进游戏）且人工复核过
+  // 人工白名单：只保留「确实能开局就玩 + 有实际玩法 + 竖屏」的游戏
+  // 2026-12-17 重选：全部在 390×844 真机视口实测过，横屏、黑屏、纯抽象、拼图类和同质玩法已剔除
   const SHOTS_TRUSTED = [
-    // Arcade
-    'Arcade/Block-Drop','Arcade/Chain-Reaction','Arcade/Fling',
-    'Arcade/Icy-Tower','Arcade/Mini-Tower-Defense','Arcade/Missile-Command',
-    'Arcade/Obstacle-Dodge','Arcade/Peggle','Arcade/Pingu-Throw','Arcade/Pulseforge',
-    'Arcade/Qix','Arcade/Stack-Tower','Arcade/Void-Runner','Arcade/Worms',
-    'Arcade/turbo-kart-rally','Arcade/Jump-Game','Arcade/Downhill-Dreamer',
-    'Arcade/Artillery',
-    // Action
-    'Action/amagiri','Action/Emoji-Horde-Survival',
-    // Puzzle
-    'Puzzle/Escape-the-Maze','Puzzle/Nine-Holes',
-    'Puzzle/Tilt-Maze','Puzzle/Color-Flood','Puzzle/Jigsaw-HTML',
-    // Casual
-    'Casual/Emoji-Match-Three','Casual/Fishing','Casual/Menagerie',
-    // Astra
-    'Astra/Melon-Lab','Astra/Mosswing','Astra/Race-Jimothy','Astra/Dual-Realms','Astra/Thunderfall'
+    // 3D / 平台 / 动作
+    'Astra/Mosswing',          // 3D 飞行，画面最好
+    'Astra/Dual-Realms',       // 像素横版，竖屏可玩
+    'Arcade/Icy-Tower',        // 竖屏爬塔平台跳跃
+    'Arcade/Jump-Game',        // Doodle Jump 类
+    'Arcade/Downhill-Dreamer', // 竖屏滑雪
+    // 街机
+    'Arcade/Stack-Tower',      // Strata，3D 堆叠
+    'Arcade/Peggle',           // 弹珠消除
+    'Arcade/Pingu-Throw',      // 企鹅击打
+    'Arcade/Missile-Command',  // 城市防空
+    'Arcade/Pulseforge',       // 音游（游戏自带按键，摇杆必须关）
+    'Arcade/Artillery',        // 火炮对决（自带滑杆与 FIRE）
+    'Arcade/Mini-Tower-Defense',
+    // 休闲 / 解谜
+    'Casual/Fishing',
+    'Casual/Emoji-Match-Three',
+    'Puzzle/Nine-Holes',       // 迷你高尔夫
+    'Puzzle/Escape-the-Maze',  // 探索解谜（自带双摇杆，摇杆必须关）
+    'Puzzle/Tilt-Maze',        // 重力迷宫，倾斜操控
+    'Puzzle/Color-Flood'
   ];
+  // 卡片显示名：游戏库里的原名很多是内部代号（PLUMB、Moodswing、Lights On…），
+  // 刷到卡片上完全看不出是什么游戏，这里统一换成能一眼看懂的名字。
+  const SHOT_NAME = {
+    'Casual/Fishing': 'Deep Sea Fishing',
+    'Casual/Emoji-Match-Three': 'Emoji Match 3',
+    'Arcade/Missile-Command': 'Missile Command',
+    'Arcade/Mini-Tower-Defense': 'Tower Defense',
+    'Arcade/Peggle': 'Peg Bounce',
+    'Arcade/Pulseforge': 'Beat Pulse',
+    'Arcade/Jump-Game': 'Sky Jump',
+    'Arcade/Artillery': 'Artillery Duel',
+    'Puzzle/Escape-the-Maze': 'Escape the Maze',
+    'Puzzle/Nine-Holes': 'Mini Golf',
+    'Puzzle/Tilt-Maze': 'Tilt Maze',
+    'Puzzle/Color-Flood': 'Color Flood',
+    'Astra/Mosswing': 'Mosswing',
+    'Astra/Dual-Realms': 'Dual Realms',
+    'Arcade/Icy-Tower': 'Icy Tower',
+    'Arcade/Stack-Tower': 'Stack Tower',
+    'Arcade/Pingu-Throw': 'Pingu Throw',
+    'Arcade/Downhill-Dreamer': 'Downhill Dreamer'
+  };
+  function shotName(g){ return SHOT_NAME[cleanDir(g.path)] || g.name; }
+
   function boot(){
     try{
       const stored = new Set(storedLand('shots:land').concat(storedLand('shots:external'), storedLand('shots:stuck2')));
@@ -808,6 +839,14 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
         if (SHOTS_TRUSTED.indexOf(cleanDir(g.path)) < 0) return false;
         if (m.drag && !m.kbd) return false;   // 纯触屏拖动会和上下滑打架；有键盘的可以靠摇杆玩
         return !m.land && !stored.has(cleanDir(g.path));
+      });
+      // 同名游戏只留一款（游戏库里存在同名的不同拷贝，刷起来就像重复）
+      const nameSeen = new Set();
+      feedList = feedList.filter(function(g){
+        const n = String(g.name || '').trim().toLowerCase();
+        if (n && nameSeen.has(n)) return false;
+        if (n) nameSeen.add(n);
+        return true;
       });
     }catch(e){}
     try{
@@ -859,3 +898,4 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
 </script>
 </body>
 </html>
+

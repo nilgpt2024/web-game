@@ -1,0 +1,4 @@
+/games/*
+  Cache-Control: public, max-age=120
+/shots/*
+  Cache-Control: public, max-age=120

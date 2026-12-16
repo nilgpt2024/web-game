@@ -840,6 +840,14 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       return;
     }
     cards = new Array(total).fill(null);
+    // 提前把前 3 条的页面 HTML 抓进浏览器缓存：正式进游戏时不再等一次往返
+    try{
+      feedList.slice(0, 3).forEach(function(g){
+        var l = document.createElement('link');
+        l.rel = 'prefetch'; l.as = 'document'; l.href = gameUrl(g.path);
+        document.head.appendChild(l);
+      });
+    }catch(e){}
     activate(0);
   }
   fetch('/shots/manifest.json')

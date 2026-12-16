@@ -23,8 +23,8 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🎮</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -195,7 +195,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   <p><a href="/game-shots-how-it-works">How Game Shots was built</a> · <a href="/">Browse all AI browser games</a></p>
 </noscript>
 
-<script src="/analytics.js"></script>
+<script src="/analytics.js" async></script>
 <script src="/script.js"></script>
 <script>
 (function(){
@@ -842,7 +842,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     cards = new Array(total).fill(null);
     activate(0);
   }
-  fetch('/shots/manifest.json', { cache:'no-cache' })
+  fetch('/shots/manifest.json')
     .then(function(r){ return r.ok ? r.json() : {}; })
     .then(function(m){ SHOT_META = m || {}; boot(); })
     .catch(boot);

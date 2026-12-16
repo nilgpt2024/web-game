@@ -1,6 +1,6 @@
 /games/*
   Cache-Control: public, max-age=120
-/shots/*
+/shots/play.html
   Cache-Control: public, max-age=120
 /shots/manifest.json
   Cache-Control: public, max-age=3600

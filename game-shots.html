@@ -445,8 +445,14 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
         if (Math.abs(current - k) > 2) return; // 已经离得太远，没必要再预热
         const el = buildCard(k);
         if (!el) return;
-        const f = frameOf(el);
-        if (!f || (f.src && f.src !== 'about:blank')) return;   // 已经在加载/加载过
+        let f = frameOf(el);
+        if (f && f.src && f.src !== 'about:blank') return;   // 已经在加载/加载过
+        if (!f){
+          f = document.createElement('iframe');
+          f.className = 'shot-frame loading';
+          f.setAttribute('title', g.name || '');
+          el.querySelector('.shot-stage').appendChild(f);
+        }
         f.onload = function(){ kickFrame(f); };
         f.src = playUrl(g.path) + '&warm=1';
         warmIdx = k;
@@ -840,14 +846,6 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       return;
     }
     cards = new Array(total).fill(null);
-    // 提前把前 3 条的页面 HTML 抓进浏览器缓存：正式进游戏时不再等一次往返
-    try{
-      feedList.slice(0, 3).forEach(function(g){
-        var l = document.createElement('link');
-        l.rel = 'prefetch'; l.as = 'document'; l.href = gameUrl(g.path);
-        document.head.appendChild(l);
-      });
-    }catch(e){}
     activate(0);
   }
   fetch('/shots/manifest.json')

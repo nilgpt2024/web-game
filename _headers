@@ -2,3 +2,5 @@
   Cache-Control: public, max-age=120
 /shots/*
   Cache-Control: public, max-age=120
+/shots/manifest.json
+  Cache-Control: public, max-age=3600

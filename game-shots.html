@@ -247,7 +247,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   // 适配层清单（shots/manifest.json 由审计脚本生成）
   // pad=1 键盘游戏已加虚拟手柄；tilt=1 支持倾斜；entry=play 走真实构建入口
   // 首屏 33 款的适配参数内置，避免等 manifest 往返（后台仍会拉全量清单覆盖）
-  const SHOT_META_SEED = {"Astra/Mosswing":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":692.9,"kbd":1,"drag":0,"x":1},"Astra/Dual-Realms":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":2165.2,"kbd":1,"drag":1,"q":1},"Arcade/Icy-Tower":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":51.2,"kbd":1,"drag":1,"q":1},"Arcade/Jump-Game":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":88.9,"kbd":1,"drag":1},"Arcade/Downhill-Dreamer":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":88.6,"kbd":1,"drag":0},"Arcade/Stack-Tower":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":46.1,"kbd":1,"drag":0,"q":1},"Arcade/Peggle":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":84.5,"kbd":1,"drag":0,"q":1},"Arcade/Pingu-Throw":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":97.2,"kbd":0,"drag":0,"q":1},"Arcade/Missile-Command":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":89.0,"kbd":0,"drag":0,"q":1},"Arcade/Pulseforge":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":142.1,"kbd":1,"drag":0,"q":1},"Arcade/Artillery":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":53.7,"kbd":1,"drag":0},"Arcade/Mini-Tower-Defense":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":86.4,"kbd":0,"drag":0,"q":1},"Casual/Fishing":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":125.5,"kbd":0,"drag":0,"q":1},"Casual/Emoji-Match-Three":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":107.9,"kbd":0,"drag":0,"q":1},"Puzzle/Nine-Holes":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":72.2,"kbd":1,"drag":1,"q":1},"Puzzle/Escape-the-Maze":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":184.7,"kbd":1,"drag":1,"q":1},"Puzzle/Tilt-Maze":{"pad":0,"tilt":1,"entry":"","land":0,"shot":1,"score":6,"canvas":1,"touch":1,"w":64.6,"kbd":1,"drag":0},"Puzzle/Color-Flood":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":69.1,"kbd":0,"drag":0,"x":1}};
+  const SHOT_META_SEED = {"Astra/Mosswing":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":692.9,"kbd":1,"drag":0,"x":1},"Astra/Dual-Realms":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":2165.2,"kbd":1,"drag":1,"q":1},"Arcade/Icy-Tower":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":51.2,"kbd":1,"drag":1,"q":1},"Arcade/Jump-Game":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":88.9,"kbd":1,"drag":1},"Arcade/Downhill-Dreamer":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":88.6,"kbd":1,"drag":0},"Arcade/Stack-Tower":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":46.1,"kbd":1,"drag":0,"q":1},"Arcade/Peggle":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":84.5,"kbd":1,"drag":0,"q":1},"Arcade/Pingu-Throw":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":97.2,"kbd":0,"drag":0,"q":1},"Arcade/Missile-Command":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":89.0,"kbd":0,"drag":0,"q":1},"Arcade/Pulseforge":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":142.1,"kbd":1,"drag":0,"q":1},"Arcade/Artillery":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":53.7,"kbd":1,"drag":0},"Arcade/Mini-Tower-Defense":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":86.4,"kbd":0,"drag":0,"q":1},"Casual/Fishing":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":125.5,"kbd":0,"drag":0,"q":1},"Casual/Emoji-Match-Three":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":107.9,"kbd":0,"drag":0,"q":1},"Puzzle/Nine-Holes":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":72.2,"kbd":1,"drag":1,"q":1},"Puzzle/Escape-the-Maze":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":184.7,"kbd":1,"drag":1,"q":1},"Puzzle/Tilt-Maze":{"pad":0,"tilt":1,"entry":"","land":0,"shot":1,"score":6,"canvas":1,"touch":1,"w":64.6,"kbd":1,"drag":0},"Puzzle/Color-Flood":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":69.1,"kbd":0,"drag":0,"x":1},"Arcade/Bubble-Break":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Hummingbird":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Getting-Up-Here":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Scatter":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Strata":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Suika":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Void":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Vodrunner":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Ball-Bouncing":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Magic-Carpet-Wizard":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Odyssey-Expedition":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Odyssey-Voyage":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Archery-3D":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Ink-Raiders":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Astra/Melon-Lab":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Astra/Fruit-Ninja-Dojo":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/Number-Guess":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/Aegis-Flora":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/Interactive-Buddy":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Astra/Last-Beacon":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Blind-Crest":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Firefly-Jar":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Escapement":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Fathom":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Selfsame":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/math-quest":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/number-merge":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/signal-circuit":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/shape-fitter":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/words-of-wonder":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/circle-path":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/road-cross":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/tap-target":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/swipe-assassin":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/dodge-master":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/glass-step":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/jump-dot":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/perfect-square":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/ellars":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/red-light-green-light":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/bubble-pop":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/candy-crusher":{"pad":0,"tilt":0,"entry":"","land":0,"shot":1,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0}};
   let SHOT_META = SHOT_META_SEED;
   function cleanDir(p){
     return p.replace(/\/index\.html$/i, '').replace(/^games\//, '').replace(/^\/+|\/+$/g, '');
@@ -781,51 +781,71 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   // ---------- 7. init：先取适配清单，剔除横屏，可玩性高的排前面 ----------
   // 人工白名单：只保留「确实能开局就玩 + 有实际玩法 + 竖屏」的游戏
   // 2026-12-17 重选：全部在 390×844 真机视口实测过，横屏、黑屏、纯抽象、拼图类和同质玩法已剔除
-  const SHOTS_TRUSTED = [
-    // 3D / 平台 / 动作
-    'Astra/Mosswing',          // 3D 飞行，画面最好
-    'Astra/Dual-Realms',       // 像素横版，竖屏可玩
-    'Arcade/Icy-Tower',        // 竖屏爬塔平台跳跃
-    'Arcade/Jump-Game',        // Doodle Jump 类
-    'Arcade/Downhill-Dreamer', // 竖屏滑雪
-    // 街机
-    'Arcade/Stack-Tower',      // Strata，3D 堆叠
-    'Arcade/Peggle',           // 弹珠消除
-    'Arcade/Pingu-Throw',      // 企鹅击打
-    'Arcade/Missile-Command',  // 城市防空
-    'Arcade/Pulseforge',       // 音游（游戏自带按键，摇杆必须关）
-    'Arcade/Artillery',        // 火炮对决（自带滑杆与 FIRE）
-    'Arcade/Mini-Tower-Defense',
-    // 休闲 / 解谜
-    'Casual/Fishing',
-    'Casual/Emoji-Match-Three',
-    'Puzzle/Nine-Holes',       // 迷你高尔夫
-    'Puzzle/Escape-the-Maze',  // 探索解谜（自带双摇杆，摇杆必须关）
-    'Puzzle/Tilt-Maze',        // 重力迷宫，倾斜操控
-    'Puzzle/Color-Flood'
-  ];
+  const SHOTS_TRUSTED = ["Astra/Mosswing", "Astra/Dual-Realms", "Arcade/Icy-Tower", "Arcade/Jump-Game", "Arcade/Downhill-Dreamer", "Arcade/Stack-Tower", "Arcade/Peggle", "Arcade/Pingu-Throw", "Arcade/Missile-Command", "Arcade/Pulseforge", "Arcade/Artillery", "Arcade/Mini-Tower-Defense", "Casual/Fishing", "Casual/Emoji-Match-Three", "Puzzle/Nine-Holes", "Puzzle/Escape-the-Maze", "Puzzle/Tilt-Maze", "Puzzle/Color-Flood", "Arcade/Bubble-Break", "Arcade/Hummingbird", "Arcade/Getting-Up-Here", "Arcade/Scatter", "Arcade/Strata", "Arcade/Suika", "Arcade/Void", "Arcade/Vodrunner", "Arcade/Ball-Bouncing", "Action/Magic-Carpet-Wizard", "Action/Odyssey-Expedition", "Action/Odyssey-Voyage", "Action/Archery-3D", "Action/Ink-Raiders", "Astra/Melon-Lab", "Astra/Fruit-Ninja-Dojo", "Casual/Number-Guess", "Casual/Aegis-Flora", "Casual/Interactive-Buddy", "Astra/Last-Beacon", "Puzzle/Blind-Crest", "Puzzle/Firefly-Jar", "Puzzle/Escapement", "Puzzle/Fathom", "Puzzle/Selfsame", "Puzzle/math-quest", "Puzzle/number-merge", "Puzzle/signal-circuit", "Puzzle/shape-fitter", "Puzzle/words-of-wonder", "Arcade/circle-path", "Arcade/road-cross", "Arcade/tap-target", "Arcade/swipe-assassin", "Arcade/dodge-master", "Arcade/glass-step", "Arcade/jump-dot", "Arcade/perfect-square", "Arcade/ellars", "Arcade/red-light-green-light", "Casual/bubble-pop", "Casual/candy-crusher"];
   // 卡片显示名：游戏库里的原名很多是内部代号（PLUMB、Moodswing、Lights On…），
   // 刷到卡片上完全看不出是什么游戏，这里统一换成能一眼看懂的名字。
   const SHOT_NAME = {
-    'Casual/Fishing': 'Deep Sea Fishing',
-    'Casual/Emoji-Match-Three': 'Emoji Match 3',
-    'Arcade/Missile-Command': 'Missile Command',
-    'Arcade/Mini-Tower-Defense': 'Tower Defense',
-    'Arcade/Peggle': 'Peg Bounce',
-    'Arcade/Pulseforge': 'Beat Pulse',
-    'Arcade/Jump-Game': 'Sky Jump',
-    'Arcade/Artillery': 'Artillery Duel',
-    'Puzzle/Escape-the-Maze': 'Escape the Maze',
-    'Puzzle/Nine-Holes': 'Mini Golf',
-    'Puzzle/Tilt-Maze': 'Tilt Maze',
-    'Puzzle/Color-Flood': 'Color Flood',
-    'Astra/Mosswing': 'Mosswing',
-    'Astra/Dual-Realms': 'Dual Realms',
-    'Arcade/Icy-Tower': 'Icy Tower',
-    'Arcade/Stack-Tower': 'Stack Tower',
-    'Arcade/Pingu-Throw': 'Pingu Throw',
-    'Arcade/Downhill-Dreamer': 'Downhill Dreamer'
-  };
+  "Casual/Fishing": "Deep Sea Fishing",
+  "Casual/Emoji-Match-Three": "Emoji Match 3",
+  "Arcade/Missile-Command": "Missile Command",
+  "Arcade/Mini-Tower-Defense": "Tower Defense",
+  "Arcade/Peggle": "Peg Bounce",
+  "Arcade/Pulseforge": "Beat Pulse",
+  "Arcade/Jump-Game": "Sky Jump",
+  "Arcade/Artillery": "Artillery Duel",
+  "Puzzle/Escape-the-Maze": "Escape the Maze",
+  "Puzzle/Nine-Holes": "Mini Golf",
+  "Puzzle/Tilt-Maze": "Tilt Maze",
+  "Puzzle/Color-Flood": "Color Flood",
+  "Astra/Mosswing": "Mosswing",
+  "Astra/Dual-Realms": "Dual Realms",
+  "Arcade/Icy-Tower": "Icy Tower",
+  "Arcade/Stack-Tower": "Stack Tower",
+  "Arcade/Pingu-Throw": "Pingu Throw",
+  "Arcade/Downhill-Dreamer": "Downhill Dreamer",
+  "Arcade/Bubble-Break": "Bubble Breaker",
+  "Arcade/Hummingbird": "Hummingbird",
+  "Arcade/Getting-Up-Here": "Getting Up",
+  "Arcade/Scatter": "Scatter Maze",
+  "Arcade/Strata": "Strata Blocks",
+  "Arcade/Suika": "Suika Merge",
+  "Arcade/Void": "Void Shooter",
+  "Arcade/Vodrunner": "Vodrunner",
+  "Arcade/Ball-Bouncing": "Ball Bounce",
+  "Action/Magic-Carpet-Wizard": "Magic Carpet",
+  "Action/Odyssey-Expedition": "Odyssey Expedition",
+  "Action/Odyssey-Voyage": "Odyssey Voyage",
+  "Action/Archery-3D": "Archery 3D",
+  "Action/Ink-Raiders": "Ink Raiders",
+  "Astra/Melon-Lab": "Melon Lab",
+  "Astra/Fruit-Ninja-Dojo": "Fruit Ninja",
+  "Casual/Number-Guess": "Number Guess",
+  "Casual/Aegis-Flora": "Aegis Flora",
+  "Casual/Interactive-Buddy": "Little Buddy",
+  "Astra/Last-Beacon": "Last Beacon",
+  "Puzzle/Blind-Crest": "Blind Crest",
+  "Puzzle/Firefly-Jar": "Firefly Jar",
+  "Puzzle/Escapement": "Escapement",
+  "Puzzle/Fathom": "Fathom Depths",
+  "Puzzle/Selfsame": "Selfsame",
+  "Puzzle/math-quest": "Math Quest",
+  "Puzzle/number-merge": "Number Merge",
+  "Puzzle/signal-circuit": "Signal Circuit",
+  "Puzzle/shape-fitter": "Shape Fitter",
+  "Puzzle/words-of-wonder": "Word Wonder",
+  "Arcade/circle-path": "Circle Path",
+  "Arcade/road-cross": "Road Cross",
+  "Arcade/tap-target": "Tap Target",
+  "Arcade/swipe-assassin": "Swipe Assassin",
+  "Arcade/dodge-master": "Dodge Master",
+  "Arcade/glass-step": "Glass Step",
+  "Arcade/jump-dot": "Jump Dot",
+  "Arcade/perfect-square": "Perfect Square",
+  "Arcade/ellars": "Ellars",
+  "Arcade/red-light-green-light": "Red Light Green Light",
+  "Casual/bubble-pop": "Bubble Pop",
+  "Casual/candy-crusher": "Candy Crusher"
+};
   function shotName(g){ return SHOT_NAME[cleanDir(g.path)] || g.name; }
 
   function boot(){

@@ -161,11 +161,8 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     var t = e.changedTouches && e.changedTouches[0]; if (!t) return;
     var dy = t.clientY - gSY, dx = t.clientX - gSX;
     gSY = null; gSX = null;
-    if (Math.abs(dy) <= 60 || Math.abs(dy) <= Math.abs(dx) * 2) return;
-    // 只允许「第一次滑动」跳走还没加载出来的卡片；一旦动过手，跳条只靠 ↓ 按钮
-    if (shotReady || !gFirstSwipe) return;
-    gFirstSwipe = false;
-    askNav(dy < 0 ? 1 : -1);
+    // 换条只走显式入口（右上 ↓ / 顶栏 ↓），任何滑动都不会切走当前游戏
+    return;
   }, {capture:true, passive:true});
 
   var frame = document.getElementById('frame');

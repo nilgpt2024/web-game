@@ -155,7 +155,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
 .next-pill{position:fixed;right:9px;top:calc(66px + var(--safe-top));z-index:30;
   width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:rgba(12,14,20,.55);border:1px solid rgba(255,255,255,.2);color:#fff;font:700 15px/1 system-ui,sans-serif;
-  backdrop-filter:blur(4px);opacity:.42;transition:opacity .25s,transform .2s;cursor:pointer;padding:0}
+  backdrop-filter:blur(4px);opacity:.62;transition:opacity .25s,transform .2s;cursor:pointer;padding:0}
 .next-pill:hover,.next-pill:active{opacity:1;transform:translateY(-1px)}
 body.chrome-hidden .next-pill{opacity:.35}
 </style>
@@ -625,13 +625,8 @@ body.chrome-hidden .next-pill{opacity:.35}
   feed.addEventListener('touchstart', function(e){
     const t = e.changedTouches[0]; touchY = t.clientY; touchX = t.clientX;
   }, { passive:true });
-  feed.addEventListener('touchend', function(e){
-    if (touchY === null) return;
-    const t = e.changedTouches[0];
-    const dy = t.clientY - touchY, dx = t.clientX - touchX;
-    if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx)){
-      goTo(current + (dy < 0 ? 1 : -1));
-    }
+  feed.addEventListener('touchend', function(){
+    // 滑动不换条：避免玩游戏时误触/下滑被切走。换条只用 ↓ 按钮 / 顶栏 / 键盘
     touchY = touchX = null;
   }, { passive:true });
 

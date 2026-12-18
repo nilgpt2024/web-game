@@ -177,6 +177,7 @@ body.chrome-hidden .next-pill{opacity:.35}
         <button class="hat-btn" id="lockBtn" title="Lock swipe" aria-label="Lock swipe">🔒</button>
         <button class="hat-btn" id="rotBtn" title="Landscape" aria-label="Landscape">⟳</button>
         <button class="hat-btn" id="padBtn2" title="Virtual joystick" aria-label="Virtual joystick">🕹</button>
+        <button class="hat-btn" id="autoBtn" title="Autoplay like a reel" aria-label="Autoplay like a reel">▶</button>
         <a class="hat-btn" id="howBtn" href="/game-shots-how-it-works" title="How this player works" aria-label="How this player works">?</a>
       </div>
     </div>
@@ -245,6 +246,7 @@ body.chrome-hidden .next-pill{opacity:.35}
   const lockBtn = document.getElementById('lockBtn');
   const rotBtn = document.getElementById('rotBtn');
   const padBtn2 = document.getElementById('padBtn2');
+  const autoBtn = document.getElementById('autoBtn');
   const dotsEl = document.getElementById('dots');
   const prevBtn = document.getElementById('prevBtn');
   const nextBtn = document.getElementById('nextBtn');
@@ -414,6 +416,7 @@ body.chrome-hidden .next-pill{opacity:.35}
     if (i === current) return;
     current = i;
     warmIdx = -1;
+    scheduleAuto();
     // 按顺序补齐到 i+2：不跳号，滚动位置与索引永远一一对应
     for (let k = 0; k <= i+2 && k < total; k++) buildCard(k);
     markLive(i);
@@ -514,6 +517,46 @@ body.chrome-hidden .next-pill{opacity:.35}
     i = Math.max(0, Math.min(total-1, i));
     feed.scrollTo({ top: i * feed.clientHeight, behavior: 'auto' });
   }
+
+  // ---------- 自动播放：像短视频一样，无人操作时自动演示并自动翻到下一条 ----------
+  var AUTO_MS = 15000;      // 每个游戏停留 15 秒
+  var autoOn = true;
+  var autoTimer = null, autoProg = null, autoStart = 0;
+  function clearAuto(){ if (autoTimer){ clearTimeout(autoTimer); autoTimer = null; } if (autoProg){ clearInterval(autoProg); autoProg = null; } }
+  function paintAuto(){
+    if (!autoBtn) return;
+    autoBtn.textContent = autoOn ? '\u23F8' : '\u25B6';
+    autoBtn.classList.toggle('on', autoOn);
+    autoBtn.title = autoOn ? 'Autoplay on — tap to pause' : 'Autoplay off — tap to play';
+  }
+  function scheduleAuto(){
+    clearAuto();
+    if (!autoOn || total < 2 || locked) return;
+    autoStart = Date.now();
+    autoProg = setInterval(function(){
+      var p = Math.min(1, (Date.now() - autoStart) / AUTO_MS);
+      var fill = document.getElementById('progFill');
+      if (fill) fill.style.width = (p * 100).toFixed(1) + '%';
+    }, 250);
+    autoTimer = setTimeout(function(){
+      if (!autoOn) return;
+      var nxt = current + 1; if (nxt >= total) nxt = 0;   // 到底了从头循环
+      goTo(nxt);
+    }, AUTO_MS);
+  }
+  function userActed(){
+    // 任何真实操作都重新计时，不打断当前游戏
+    if (autoOn) scheduleAuto();
+  }
+  ['pointerdown','touchstart','wheel','keydown'].forEach(function(t){
+    document.addEventListener(t, userActed, {capture:true, passive:true});
+  });
+  window.addEventListener('message', function(e){
+    var d = e.data || {};
+    if (d && d.source === 'shot-player' && (d.type === 'played' || d.type === 'ready')) userActed();
+  });
+  if (autoBtn) autoBtn.onclick = function(){ autoOn = !autoOn; paintAuto(); scheduleAuto(); };
+  paintAuto();
 
   // ---------- 锁定 / 横屏 / 摇杆开关 ----------
   let locked = false;

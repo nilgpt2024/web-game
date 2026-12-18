@@ -143,7 +143,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
 
 
   // 加载期整屏手势：此时触摸落在 play.html 自己的 splash 上，先保证“下滑就能走”
-  var gSY = null, gSX = null, gLock = 0;
+  var gSY = null, gSX = null, gLock = 0, gFirstSwipe = true;
   var shotReady = false;
   function askNav(dir){
     if (shotReady) return;
@@ -161,7 +161,11 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     var t = e.changedTouches && e.changedTouches[0]; if (!t) return;
     var dy = t.clientY - gSY, dx = t.clientX - gSX;
     gSY = null; gSX = null;
-    if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 2) askNav(dy < 0 ? 1 : -1);
+    if (Math.abs(dy) <= 60 || Math.abs(dy) <= Math.abs(dx) * 2) return;
+    // 只允许「第一次滑动」跳走还没加载出来的卡片；一旦动过手，跳条只靠 ↓ 按钮
+    if (shotReady || !gFirstSwipe) return;
+    gFirstSwipe = false;
+    askNav(dy < 0 ? 1 : -1);
   }, {capture:true, passive:true});
 
   var frame = document.getElementById('frame');

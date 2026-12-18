@@ -144,7 +144,9 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
 
   // 加载期整屏手势：此时触摸落在 play.html 自己的 splash 上，先保证“下滑就能走”
   var gSY = null, gSX = null, gLock = 0;
+  var shotReady = false;
   function askNav(dir){
+    if (shotReady) return;
     var now = Date.now();
     if (now - gLock < 600) return;
     gLock = now;
@@ -561,7 +563,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '  // 左边缘上/下划 → 通知外层切下一条（避开游戏内的拖拽操作区）',
     '  var sy = null, sx = null, wheelLock = 0, navLock = 0;',
     '  function nav(dir){',
-    '    if (win.__locked) return;',
+    '    if (win.__locked || win.__played) return;',
     '    var now = Date.now();',
     '    if (now - navLock < 600) return;',
     '    navLock = now;',
@@ -570,6 +572,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '  // 捕获阶段监听：游戏内部 stopPropagation 也拦不住换条手势',
     '  win.addEventListener("touchstart", function(e){',
     '    var t = e.changedTouches && e.changedTouches[0]; if (!t) return;',
+    '    win.__played = true;',
     '    sy = t.clientY; sx = t.clientX;',
     '  }, {capture:true, passive:true});',
     '  win.addEventListener("touchend", function(e){',
@@ -585,6 +588,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '  var py = null, px = null, pt = 0;',
     '  win.addEventListener("pointerdown", function(e){',
     '    if (e.pointerType && e.pointerType !== "touch") return;',
+    '    win.__played = true;',
     '    py = e.clientY; px = e.clientX; pt = Date.now();',
     '  }, {capture:true, passive:true});',
     '  function pEnd(e){',
@@ -740,6 +744,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   // ---------- 帧加载 ----------
   var t0 = Date.now();
   frame.onload = function(){
+    shotReady = true;
     try{ parent.postMessage({source:'shot-player', type:'ready', ms: Date.now() - t0, key: q}, '*'); }catch(e){}
     setTimeout(function(){ try{ scanNative(); hideNative(padOn); }catch(e){} }, 900);
     splash.classList.remove('hide');

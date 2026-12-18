@@ -150,6 +150,14 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
 
 /* 换条入口只保留右侧 rail（↑ 圆点 ↓），不再叠加第二套上下箭头 */
 .rail-btn:disabled{opacity:.22;pointer-events:none}
+
+/* 游戏中常驻的换条按钮：手势全部留给游戏内操作 */
+.next-pill{position:fixed;right:9px;top:calc(66px + var(--safe-top));z-index:30;
+  width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(12,14,20,.55);border:1px solid rgba(255,255,255,.2);color:#fff;font:700 15px/1 system-ui,sans-serif;
+  backdrop-filter:blur(4px);opacity:.42;transition:opacity .25s,transform .2s;cursor:pointer;padding:0}
+.next-pill:hover,.next-pill:active{opacity:1;transform:translateY(-1px)}
+body.chrome-hidden .next-pill{opacity:.35}
 </style>
 </head>
 
@@ -190,8 +198,10 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
   <span id="hintText">Swipe up to try the next game</span>
 </div>
 
+<button class="next-pill" id="nextPill" aria-label="Next game" title="Next game">↓</button>
+
 <noscript>
-  <p>Game Shots is a vertical swipe player built on top of 704 open-source AI browser games. Each game is audited, patched to start without a start screen, given a joystick or tilt control layer where it had none, and preloaded so the next game is already running. 416 games were audited and 56 are in the live feed.</p>
+  <p>Game Shots is a vertical swipe player built on top of 704 open-source AI browser games. Each game is audited, patched to start without a start screen, given a joystick or tilt control layer where it had none, and preloaded so the next game is already running. 416 games were audited and 60 are in the live feed.</p>
   <p><a href="/game-shots-how-it-works">How Game Shots was built</a> · <a href="/">Browse all AI browser games</a></p>
 </noscript>
 
@@ -526,7 +536,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     lockBtn.setAttribute('aria-pressed', locked ? 'true' : 'false');
     postActive({ type:'lock', on: locked });
     if (locked) { feed.scrollTop = current * feed.clientHeight; }
-    hintText.textContent = locked ? 'Locked — tap 🔓 to swipe again' : 'Swipe up to try the next game';
+    hintText.textContent = locked ? 'Locked — tap 🔓 to swipe again' : 'Tap ↓ Next to switch — swipes stay inside the game';
     showChrome();
   }
   function reloadActive(){
@@ -553,6 +563,8 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
     hintText.textContent = padOn ? 'Joystick on' : 'Joystick hidden';
     showChrome();
   }
+  var nextPill = document.getElementById('nextPill');
+  if (nextPill) nextPill.onclick = function(){ goTo(current + 1); showChrome(); };
   if (retryBtn) retryBtn.onclick = function(){ reloadActive(); hintText.textContent = 'Restarted'; showChrome(); };
   if (lockBtn) lockBtn.onclick = function(){ setLock(!locked); };
   if (rotBtn) rotBtn.onclick = toggleLand;
@@ -576,7 +588,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
       d.onclick = function(){ goTo(k); };
       dotsEl.appendChild(d);
     }
-    hintText.textContent = i < total-1 ? 'Swipe up to try the next game' : 'You reached the end — tap a game to replay';
+    hintText.textContent = i < total-1 ? 'Tap ↓ Next to switch — swipes stay inside the game' : 'You reached the end — tap a game to replay';
     syncNavBtns();
   }
 
@@ -691,7 +703,7 @@ body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
         if (idx === current){ rotBtn.classList.add('on'); reloadActive(); }
       }
       if (idx === current){
-        hintText.textContent = ar > 1.55 ? 'Turn your phone sideways — landscape game' : 'Swipe up to try the next game';
+        hintText.textContent = ar > 1.55 ? 'Turn your phone sideways — landscape game' : 'Tap ↓ Next to switch — swipes stay inside the game';
       }
       showChrome();
     }

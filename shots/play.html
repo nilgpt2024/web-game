@@ -821,7 +821,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
   frame.onload = function(){
     shotReady = true;
     try{ parent.postMessage({source:'shot-player', type:'ready', ms: Date.now() - t0, key: q}, '*'); }catch(e){}
-    setTimeout(function(){ try{ scanNative(); hideNative(padOn); }catch(e){} }, 900);
+    setTimeout(function(){ try{ scanNative(); hideNative(padOn && padUserSet); }catch(e){} }, 900);
     splash.classList.remove('hide');
     spStart();
     // 同源即可注入；加载完成后再等一帧让游戏初始化
@@ -948,7 +948,8 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     pad.classList.toggle('on', on);
     document.getElementById('padBtn').classList.toggle('on', on);
     scanNative();
-    hideNative(on);     // 摇杆开 → 游戏内按键隐藏；摇杆关 → 恢复
+    // 只有用户手动打开摇杆时才藏游戏内按键；自动为键盘游戏挂摇杆时不动游戏 UI（否则会把开始按钮藏掉）
+    hideNative(on && padUserSet);
   }
   setPad(wantPad);
 

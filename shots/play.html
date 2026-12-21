@@ -539,6 +539,8 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '    var d = e.data || {};',
     '    if (d.type === "start") { ROUND = 0; autoLoop(); }',
     '    else if (d.type === "key") { key(d.down ? "keydown" : "keyup", d.code); }',
+    '    else if (d.type === "tapAt") { try{ tapAt(d.fx, d.fy); }catch(e){} }',
+    '    else if (d.type === "startTap") { try{ tapStart(); }catch(e){} }',
     '    else if (d.type === "fit") fit();',
     '    else if (d.type === "checkStuck"){ reportStuck(1); }',
     '  });',
@@ -592,6 +594,45 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     '    try{ el.dispatchEvent(new MouseEvent(me, {bubbles:true, cancelable:true, clientX:x, clientY:y})); }catch(e){}',
     '  }',
     '  var demoN = 0;',
+    '  function tapStart(){',
+    '    if (win.__played) return false;',
+    '    try{',
+    '      var WW = win.innerWidth || 390, HH = win.innerHeight || 700;',
+    '      var cands = doc.querySelectorAll("button,[role=button],[class*=btn],[class*=start],[class*=play]");',
+    '      var best = null;',
+    '      for (var i = 0; i < cands.length && i < 40; i++){',
+    '        var e = cands[i], r = e.getBoundingClientRect();',
+    '        if (!r.width || !r.height) continue;',
+    '        if (r.width < 26 || r.height < 16 || r.width > WW * 0.95) continue;',
+    '        if (r.top < 0 || r.left < 0 || r.bottom > HH + 2) continue;',
+    '        var sig = ((e.textContent || "") + " " + (typeof e.className === "string" ? e.className : "")).toLowerCase();',
+    '        if (/start|play|begin|tap to|press|btn-primary|go\b/.test(sig)) { best = e; break; }',
+    '      }',
+    '      if (!best){',
+    '        try{ var el = doc.elementFromPoint(WW / 2, HH * 0.62); if (el && el.closest) best = el.closest("button,[role=button]") || el; }catch(e2){}',
+    '      }',
+    '      if (best && best.click){ win.__demo = true; best.click(); win.__demo = false; return true; }',
+    '    }catch(e){}',
+    '    return false;',
+    '  }',
+    '  function tapAt(fx, fy){',
+    '    try{',
+    '      if (win.__locked) return;',
+    '      var W = win.innerWidth || 390, H = win.innerHeight || 700;',
+    '      var x = Math.round(W * (fx || 0.5)), y = Math.round(H * (fy || 0.5));',
+    '      var el = doc.elementFromPoint(x, y) || doc.body;',
+    '      var t = mkTouch(el, x, y);',
+    '      win.__demo = true;',
+    '      demoFire(el, "touchstart", x, y, t);',
+    '      // 这些 AI 游戏的开场按钮多装在 <button> 上，真实 click 才认；合成触摸常打不开',
+    '      try{ var bEl = el.closest ? el.closest("button,[role=button]") : null; if (bEl && bEl.click) bEl.click(); }catch(e){}',
+    '      setTimeout(function(){',
+    '        try{ demoFire(el, "touchend", x, y, t); }catch(e){}',
+    '        try{ el.dispatchEvent(new MouseEvent("click", {bubbles:true, cancelable:true, clientX:x, clientY:y})); }catch(e){}',
+    '        win.__demo = false;',
+    '      }, 90);',
+    '    }catch(e){ win.__demo = false; }',
+    '  }',
     '  function demoTap(){',
     '    if (win.__played || win.__locked){ demoStop(); return; }',
     '    try{',
@@ -948,6 +989,10 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
         post('key', { code: p[0], down: true });
         setTimeout(function(){ post('key', { code: p[0], down: false }); }, p[1]);
       }, 1400);
+    });
+    // 键盘类游戏多半还停在"tap to start"遮罩上，先定点敲掉它
+    [900, 1600, 2400, 3200, 4200, 5400, 6600].forEach(function(ms){
+      setTimeout(function(){ if (!demoPadTouched) post('startTap'); }, ms);
     });
     if (demoPadT) clearInterval(demoPadT);
     demoPadT = setInterval(demoPadPulse, 1250);

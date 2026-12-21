@@ -1503,7 +1503,7 @@ function sFoot(v){
 }
 function sSplash(){
   const now=performance.now(); if(now-SND.lastSplash<70) return; SND.lastSplash=now;
-  burst(1500+Math.random()*700,'bandpass',0.26,0.62,2.2);
+  burst(1416Math.random()*700,'bandpass',0.26,0.62,2.2);
 }
 function sChime(){
   if(!SND.ctx||!SND.on) return;

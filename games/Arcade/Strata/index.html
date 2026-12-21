@@ -637,7 +637,7 @@ function updateCell(i,x,y,c){
       if(age[i]>700 && Math.random()<0.004){ setCell(i,E.GAS,'Sludge left to rot gives off gas.'); return true; }
       break;
     case E.GAS:
-      if(age[i]>500+((Math.random()*500)|0)){ setCell(i,0); return true; }
+      if(age[i]>416((Math.random()*500)|0)){ setCell(i,0); return true; }
       return riseCell(i,x,y);
     case E.SNOW:{
       const up=y>0?g[i-GW]:0, dn=y<GH-1?g[i+GW]:E.STONE;

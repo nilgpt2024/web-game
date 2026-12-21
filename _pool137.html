@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Game Shots — Swipe to Play, Already Running | AIGameHub</title>
+<meta name="description" content="Game Shots is a player we built, not a directory. Each of 704 open-source AI browser games is patched to start without a start screen, given a joystick where it had none, and preloaded so a swipe lands on a game already running.">
+<meta name="keywords" content="game shots, ai generated games online, free browser games to play, play ai games online, instant browser games, swipe games, casual html5 games">
+<meta name="robots" content="index, follow">
+<meta name="language" content="English">
+<link rel="canonical" href="https://game.suipce.com/game-shots">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://game.suipce.com/game-shots">
+<meta property="og:title" content="Game Shots — Swipe to Play, Already Running | AIGameHub">
+<meta property="og:description" content="704 open-source AI games rebuilt into one player: no start screens, a joystick where needed, and the next game preloaded. Swipe up and it is already playing.">
+<meta property="og:site_name" content="AIGameHub">
+<meta property="og:image" content="https://game.suipce.com/og-game-shots.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Game Shots — Swipe to Play AI Browser Games Instantly">
+<meta name="twitter:description" content="704 AI games rebuilt into one player. No start screen, no loading gap — swipe up and the next game is already running.">
+<meta name="twitter:image" content="https://game.suipce.com/og-game-shots.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🎮</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Game Shots",
+  "url": "https://game.suipce.com/game-shots",
+  "description": "Vertical swipe feed of AI-generated browser games, playable instantly in the browser.",
+  "publisher": { "@type": "Organization", "name": "AIGameHub" },
+  "about": { "@type": "WebApplication", "applicationCategory": "GameApplication", "browserRequirements": "Requires HTML5 support", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" } }
+}
+</script>
+<style>
+:root{
+  --hat-h:50px;
+  --bg:#0d0b0f; --panel:#17141f; --text:#f2eef9; --muted:#b9b2cf;
+  --accent:#7C6CFF; --accent-2:#5B4FE0; --line:rgba(255,255,255,.10);
+  --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+
+#feed{height:100dvh;touch-action:none;overflow-y:scroll;overflow-x:hidden;scroll-snap-type:y mandatory;scroll-behavior:auto;scrollbar-width:none;overscroll-behavior-y:contain}
+#feed::-webkit-scrollbar{display:none}
+
+.shot{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
+.shot-stage{position:absolute;inset:var(--hat-h) 0 0 0}
+.shot-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.shot-frame.loading{pointer-events:none}
+.shot-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .35s;overflow:hidden}
+.poster-img{position:absolute;inset:-8%;background-size:cover;background-position:center;
+  filter:blur(3px) brightness(.62) saturate(1.1);z-index:0}
+.poster-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,5,10,.35),rgba(6,5,10,.72));z-index:1}
+.shot-poster>*:not(.poster-img):not(.poster-veil){position:relative;z-index:2}
+.shot.active .shot-poster{opacity:0;pointer-events:none}
+.poster-icon{font-size:56px;line-height:1;filter:drop-shadow(0 8px 24px rgba(0,0,0,.5))}
+.poster-name{font-size:26px;font-weight:800;letter-spacing:-.02em;max-width:min(560px,90vw)}
+.poster-desc{color:var(--muted);font-size:14px;line-height:1.65;max-width:min(520px,86vw)}
+.poster-spinner{width:34px;height:34px;border:3px solid rgba(255,255,255,.15);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.shot-overlay{position:absolute;left:0;right:0;bottom:0;padding:18px 18px calc(18px + var(--safe-bottom));
+  background:linear-gradient(to top,rgba(6,5,10,.92) 0%,rgba(6,5,10,.55) 55%,transparent 100%);
+  pointer-events:none}
+.shot-overlay .btn{pointer-events:auto}
+.shot-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#e9e4ff;
+  background:rgba(124,108,255,.18);border:1px solid rgba(124,108,255,.35);border-radius:999px;padding:5px 11px}
+.chip.new{background:rgba(234,88,12,.18);border-color:rgba(234,88,12,.4);color:#ffd9b8}
+.shot-title{font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
+.shot-desc{color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:6px;max-width:620px}
+.shot-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;border:none;cursor:pointer;border-radius:14px;
+  padding:11px 18px;font-weight:700;font-size:14px;transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
+.btn-ghost{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--text)}
+
+/* top hat：常驻，像短剧播放器顶部条 */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:25;height:var(--hat-h);
+  padding:calc(6px + var(--safe-top)) 12px 0;
+  background:linear-gradient(to bottom,rgba(6,5,10,.86) 0%,rgba(6,5,10,.55) 68%,transparent 100%);
+  pointer-events:none}
+.topbar a,.topbar button{pointer-events:auto}
+.hat-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hat-left{display:flex;align-items:center;gap:8px;min-width:0}
+.hat-back{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.09);border:1px solid var(--line);font-size:15px}
+.brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;color:#cfc8e4;white-space:nowrap}
+.hat-stats{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden}
+.hat-chip{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:999px;
+  background:rgba(255,255,255,.10);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:#efeaf9;white-space:nowrap}
+.hat-chip.score{color:#ffd9a0;border-color:rgba(255,180,80,.35);background:rgba(255,160,40,.12)}
+.hat-chip.level{color:#bfe9ff;border-color:rgba(90,190,255,.35);background:rgba(70,170,255,.12)}
+.hat-tools{display:flex;align-items:center;gap:5px;margin-left:2px}
+.hat-btn{pointer-events:auto;width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#efeaf9;font-size:13px;line-height:1;
+  -webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s}
+.hat-btn.on{background:rgba(255,196,60,.20);border-color:rgba(255,196,60,.60);color:#ffd88a}
+.hat-btn.dim{opacity:.35}
+.hat-progress{height:2px;margin:7px 0 0;background:rgba(255,255,255,.10);border-radius:2px;overflow:hidden}
+.hat-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#9b8bff);transition:width .3s}
+@media (max-width:430px){
+  .brand{display:none}
+  .hat-row{gap:5px}
+  .hat-chip{height:24px;padding:0 7px;font-size:11px}
+  .hat-tools{gap:4px}
+  .hat-btn{width:26px;height:26px;border-radius:8px;font-size:12px}
+}
+
+/* side rail */
+.rail{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:14px}
+.rail-btn{width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px}
+.dots{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow-y:auto;scrollbar-width:none}
+.dots::-webkit-scrollbar{display:none}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer;transition:all .2s}
+.dot.on{background:var(--accent);height:14px;border-radius:6px}
+
+/* bottom hint */
+.hint{position:absolute;left:50%;top:calc(62px + var(--safe-top));transform:translateX(-50%);z-index:15;
+  display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;font-weight:600;pointer-events:none;
+  animation:hintFloat 2.4s ease-in-out infinite}
+@keyframes hintFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
+.hint svg{width:16px;height:16px}
+
+/* tilt panel */
+.tilt-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#d8ffe6;background:rgba(46,168,96,.16);border:1px solid rgba(46,168,96,.35);border-radius:999px;padding:5px 11px}
+
+/* noscript / seo footer copy */
+.seo-copy{display:none}
+body.chrome-hidden .rail,
+body.chrome-hidden .hint,
+body.chrome-hidden .shot-overlay{opacity:0;pointer-events:none}
+.topbar,.rail,.hint,.shot-overlay{transition:opacity .35s}
+
+@media (max-width:560px){
+  .shot-title{font-size:18px}
+  .shot-desc{font-size:12.5px}
+  .rail{right:6px}
+}
+
+/* 换条入口只保留右侧 rail（↑ 圆点 ↓），不再叠加第二套上下箭头 */
+.rail-btn:disabled{opacity:.22;pointer-events:none}
+</style>
+</head>
+
+<body>
+<header class="topbar">
+  <div class="hat-row">
+    <div class="hat-left">
+      <a class="hat-back" href="/" aria-label="Back to directory">←</a>
+      <span class="brand">🎮 Game Shots</span>
+    </div>
+    <div class="hat-stats">
+      <span class="hat-chip" id="idxChip">1 / 1</span>
+      <span class="hat-chip score" id="scoreChip">🏆 —</span>
+      <span class="hat-chip level" id="levelChip">🎯 —</span>
+      <div class="hat-tools">
+        <button class="hat-btn" id="retryBtn" title="Restart this game" aria-label="Restart this game">↺</button>
+        <button class="hat-btn" id="lockBtn" title="Lock swipe" aria-label="Lock swipe">🔒</button>
+        <button class="hat-btn" id="rotBtn" title="Landscape" aria-label="Landscape">⟳</button>
+        <button class="hat-btn" id="padBtn2" title="Virtual joystick" aria-label="Virtual joystick">🕹</button>
+        <a class="hat-btn" id="howBtn" href="/game-shots-how-it-works" title="How this player works" aria-label="How this player works">?</a>
+      </div>
+    </div>
+  </div>
+  <div class="hat-progress"><i id="progFill"></i></div>
+</header>
+
+
+<main id="feed" aria-label="Game Shots feed"></main>
+
+<aside class="rail" aria-label="Navigation">
+  <button class="rail-btn" id="prevBtn" aria-label="Previous game">↑</button>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <button class="rail-btn" id="nextBtn" aria-label="Next game">↓</button>
+</aside>
+
+<div class="hint" id="hint">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+  <span id="hintText">Swipe up to try the next game</span>
+</div>
+
+<noscript>
+  <p>Game Shots is a vertical swipe player built on top of 704 open-source AI browser games. Each game is audited, patched to start without a start screen, given a joystick or tilt control layer where it had none, and preloaded so the next game is already running. 416 games were audited and 56 are in the live feed.</p>
+  <p><a href="/game-shots-how-it-works">How Game Shots was built</a> · <a href="/">Browse all AI browser games</a></p>
+</noscript>
+
+<script src="/analytics.js" async></script>
+<script src="/script.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  // ---------- 1. catalog: reuse gamesData from script.js ----------
+  const list = [];
+  const seen = new Set();
+  function push(g, category){
+    if(!g || !g.path || seen.has(g.path)) return;
+    seen.add(g.path);
+    list.push(Object.assign({}, g, { category: category || 'Casual' }));
+  }
+  if (typeof gamesData !== 'undefined') {
+    Object.keys(gamesData).forEach(function(cat){
+      gamesData[cat].forEach(function(g){ push(g, cat); });
+    });
+  }
+  // local (self-hosted) games first, then hot, then new arrivals, then most recently added
+  list.sort(function(a,b){
+    const extA = /^https?:\/\//i.test(a.path) ? 1 : 0;
+    const extB = /^https?:\/\//i.test(b.path) ? 1 : 0;
+    if (extA !== extB) return extA - extB;
+    const h = (b.hot?1:0) - (a.hot?1:0);
+    if (h) return h;
+    const n = (b.isNew?1:0) - (a.isNew?1:0);
+    if (n) return n;
+    return String(b.added||'').localeCompare(String(a.added||''));
+  });
+
+  const feed = document.getElementById('feed');
+  const idxChip = document.getElementById('idxChip');
+  const scoreChip = document.getElementById('scoreChip');
+  const levelChip = document.getElementById('levelChip');
+  const progFill = document.getElementById('progFill');
+  const retryBtn = document.getElementById('retryBtn');
+  const lockBtn = document.getElementById('lockBtn');
+  const rotBtn = document.getElementById('rotBtn');
+  const padBtn2 = document.getElementById('padBtn2');
+  const dotsEl = document.getElementById('dots');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const hintText = document.getElementById('hintText');
+  // 外链第三方站点 iframe 大概率被拒（黑屏），Shots 流内仅收录本地游戏；外链保留在主目录页
+  // 竖屏流：横屏游戏（manifest.land）与运行时探测出的横屏游戏都排除
+  let feedList = list.filter(g => !/^https?:\/\//i.test(g.path));
+  let total = 0;
+
+  // 适配层清单（shots/manifest.json 由审计脚本生成）
+  // pad=1 键盘游戏已加虚拟手柄；tilt=1 支持倾斜；entry=play 走真实构建入口
+  // 首屏 33 款的适配参数内置，避免等 manifest 往返（后台仍会拉全量清单覆盖）
+  const SHOT_META_SEED = {"Action/Archery-3D":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Emoji-Horde-Survival":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Ink-Raiders":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Magic-Carpet-Wizard":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Mario-Mix-2":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Odyssey-Expedition":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Odyssey-Voyage":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Neural-Sight":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Sandline":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Space-Shooter-3D":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Surge-For-Oinja":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/Voidbound":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/gunman":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/hellcat":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/inkwave":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/projectile-enemy":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/space-fighter":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/thunder-god":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Action/voxel-musou":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Artillery":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Agario":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Block-Drop":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Ball-Bouncing":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Bubble-Break":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Chain-Reaction":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Doodling":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Downhill-Dreamer":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Hummingbird":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Getting-Up-Here":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Jump-Game":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Icy-Tower":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Kurve":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Liquid-War":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Lumenwright":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Mini-Tower-Defense":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Missile-Command":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Obstacle-Dodge":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Peggle":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Pingu-Throw":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Pulseforge":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Qix":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Scatter":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Skyline":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Stack-Tower":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Strata":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Suika":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Timberbound":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Void":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Void-Runner":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Voidrunner":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/Worms":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/balance-stack":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/breakoid":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/boom-dots":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/circle-path":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/color-dash":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/catch-me-if-you-can":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/crayon-space-bike":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/crowd-control":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/desi-mayhem":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/demon":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/dodge-master":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/dream-weaver":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/ellars":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/glass-step":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/jump-dot":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/one-car":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/pelican-pedal":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/red-light-green-light":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/road-cross":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/road-fighter":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/shape-collector":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/spaceman":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/stick-game":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/stick-toss":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/straight-rush":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/survival-run":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/swipe-assassin":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/tap-target":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/turbo-kart-rally":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/two-cars":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Arcade/two-cars-ai":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Astra/Dual-Realms":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Astra/Fruit-Ninja-Dojo":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Astra/Melon-Lab":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Astra/Last-Beacon":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Astra/Mosswing":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Astra/Race-Jimothy":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Astra/Thunderfall":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/Aegis-Flora":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/Emoji-Horde":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/Emoji-Match-Three":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/Fishing":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/Interactive-Buddy":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/Menagerie":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/Number-Guess":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/Two-Truths-One-Lie":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/apoapsis":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/bubble-pop":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/candy-crusher":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/buttermilk":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/eclipsepredictor":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/fruit-basket":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/fruit-cosmics":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/metropolis2k":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Casual/penalty":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"FPS/Doodle-District":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Blind-Crest":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Cialdini-3D":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Color-Flood":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Fathom":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Escapement":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Firefly-Jar":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Jigsaw-HTML":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Nine-Holes":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Selfsame":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/The-Fourth-Knock":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Tilt-Maze":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/Tower-of-Hanoi":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/cargo-stack":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/circuit-bulb":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/connected":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/cut-rope":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/floodline":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/four-dots":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/hex-puzzle":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/laser-bounce":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/link":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/math-quest":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/perfect-square":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/number-merge":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/slide-puzzle":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/shape-fitter":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/signal-circuit":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/screw-master":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/unruly":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0},"Puzzle/words-of-wonder":{"pad":0,"tilt":0,"entry":"","land":0,"shot":0,"score":5,"canvas":1,"touch":1,"w":60,"kbd":0,"drag":0}};
+  let SHOT_META = SHOT_META_SEED;
+  function cleanDir(p){
+    return p.replace(/\/index\.html$/i, '').replace(/^games\//, '').replace(/^\/+|\/+$/g, '');
+  }
+  function metaOf(p){ return SHOT_META[cleanDir(p)] || null; }
+  function gameUrl(p){ return '/games/' + cleanDir(p) + '/'; }
+
+  function playUrl(p){
+    if (/^https?:\/\//i.test(p)) return p;
+    const key = cleanDir(p);
+    const m = SHOT_META[key] || {};
+    const qs = new URLSearchParams();
+    qs.set('g', 'games/' + key);
+    qs.set('embed', '1');
+    if (m.entry === 'play') qs.set('entry', 'play');
+    // 摇杆只在清单里显式要求时才注入；绝不再按“键盘游戏”批量加，
+    // 否则就会出现“游戏自带按键 + 外面又套一层摇杆”的双重控制。
+    if (m.pad) qs.set('pad', '1');
+    if (m.tilt) qs.set('tilt', '1');
+    return '/shots/play.html?' + qs.toString();
+  }
+  function hueFor(cat){ let h=0; for (let i=0;i<cat.length;i++) h=(h*31+cat.charCodeAt(i))%360; return h; }
+  function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function icon(g){
+    if (g.icon && /fa-/.test(g.icon)) return '<i class="'+esc(g.icon)+'"></i>';
+    return '🎮';
+  }
+
+  const catLabel = { Puzzle:'Puzzle', Action:'Action', Arcade:'Arcade', Board:'Board', Memory:'Memory',
+    Typing:'Typing', Adventure:'Adventure', Casual:'Casual' };
+
+  // ---------- 2. card build (lazy: only active + neighbors) ----------
+  let cards = [];
+  let current = -1;
+  let tiltEnabled = false;
+
+  function buildCard(i){
+    if (i<0 || i>=total || cards[i]) return cards[i];
+    const g = feedList[i];
+    const el = document.createElement('section');
+    el.className = 'shot';
+    el.dataset.index = i;
+    const hue = hueFor(g.category);
+    const meta = metaOf(g.path) || {};
+    const posterBg = 'background:radial-gradient(120% 120% at 30% 20%, hsl('+hue+' 45% 22%), hsl('+((hue+40)%360)+' 50% 10%))';
+    const slug = String(g.path||'').replace(/^games\//,'').replace(/\/index.html$/,'');
+    const prevUrl = slug ? ('/games/'+slug+'/preview.webp') : '';
+    el.innerHTML =
+      '<div class="shot-stage">'+
+        '<iframe class="shot-frame loading" title="'+esc(shotName(g))+'" allow="fullscreen; gamepad; accelerometer; gyroscope; autoplay" allowfullscreen></iframe>'+
+        '<div class="shot-poster" style="'+posterBg+'">'+
+          (prevUrl ? '<div class="poster-img" style="background-image:url(\''+prevUrl+'\')"></div><div class="poster-veil"></div>' : '')+
+          '<div class="poster-icon">'+icon(g)+'</div>'+
+          '<div class="poster-name">'+esc(shotName(g))+'</div>'+
+          '<div class="poster-desc">'+esc(g.desc||'')+'</div>'+
+          '<div class="poster-spinner" aria-label="Loading"></div>'+
+        '</div>'+
+      '</div>';
+    feed.appendChild(el);
+    cards[i] = el;
+    return el;
+  }
+
+  function frameOf(el){ return el.querySelector('.shot-frame'); }
+
+  // 覆盖层操作：重开 / 旋转（发给适配层）
+  feed.addEventListener('click', function(e){
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const el = btn.closest('.shot');
+    if (!el) return;
+    const frame = frameOf(el);
+    if (!frame) return;
+    const act = btn.dataset.act;
+    try{
+      if (act === 'restart') frame.contentWindow.postMessage({ type:'start', source:'game-shots' }, '*'), frame.contentWindow.location.reload();
+    }catch(err){}
+  });
+
+  // Once a game frame finishes loading, focus it and send a synthetic first
+  // interaction so games that wait for one tap start without an extra click.
+  function kickFrame(frame){
+    try {
+      const w = frame.contentWindow;
+      if (!w) return;
+      w.focus();
+      let doc = null;
+      try { doc = w.document; } catch (e) { doc = null; } // cross-origin: skip DOM injection
+      if (doc) {
+        const target = doc.body || doc.documentElement;
+        if (target) {
+          ['pointerdown','pointerup','click','touchstart'].forEach(function(t){
+            const Ev = w.MouseEvent || w.Event;
+            target.dispatchEvent(new Ev(t, { bubbles:true, cancelable:true, view:w }));
+          });
+        }
+      }
+      w.postMessage({ type:'start', source:'game-shots' }, '*');
+    } catch (e) { /* noop */ }
+  }
+
+  function updateHatCount(){
+    if (idxChip) idxChip.textContent = Math.max(1, current + 1) + ' / ' + total;
+    if (progFill && total) progFill.style.width = (((current + 1) / total) * 100).toFixed(1) + '%';
+  }
+  let lastStatKey = '';
+  function resetStats(){
+    scoreChip.textContent = '🏆 —'; levelChip.textContent = '🎯 —'; lastStatKey = '';
+  }
+  function applyStat(d){
+    const key = (d.score == null ? '' : d.score) + '|' + (d.level == null ? '' : d.level);
+    if (key === lastStatKey) return;
+    lastStatKey = key;
+    if (d.score != null) scoreChip.textContent = '🏆 ' + d.score;
+    if (d.level != null) levelChip.textContent = '🎯 ' + d.level;
+  }
+
+  // 已加载游戏的短期缓存：来回滑时直接复用，不再重新加载
+  // 缓存窗口：来回滑几条都不重载。保留「当前 + 预热目标 + 最近 6 条」
+  var KEEP = 6;
+  var liveLru = [];
+  var warmIdx = -1;
+  function keepSet(){
+    var s = {};
+    if (current >= 0) s[current] = 1;
+    if (warmIdx >= 0) s[warmIdx] = 1;
+    for (var a = 0; a < liveLru.length && a < KEEP; a++) s[liveLru[a]] = 1;
+    return s;
+  }
+  function evictCard(idx){
+    var el = cards[idx];
+    if (!el) return;
+    var f = frameOf(el);
+    if (f && f.src && f.src !== 'about:blank'){
+      try{ f.contentWindow.postMessage({ type:'pause', source:'game-shots' }, '*'); }catch(e){}
+    }
+    if (f) f.remove();            // 只摘掉 iframe，卡片槽位保留，保证每一屏高度一致
+  }
+  function prune(){
+    var keep = keepSet();
+    cards.forEach(function(el, idx){
+      if (!el || keep[idx]) return;
+      evictCard(idx);
+    });
+  }
+  function markLive(i){
+    liveLru = liveLru.filter(function(x){ return x !== i; });
+    liveLru.unshift(i);
+    if (liveLru.length > KEEP) liveLru.length = KEEP;
+    prune();
+  }
+
+  function activate(i){
+    if (i === current) return;
+    current = i;
+    warmIdx = -1;
+    // 按顺序补齐到 i+2：不跳号，滚动位置与索引永远一一对应
+    for (let k = 0; k <= i+2 && k < total; k++) buildCard(k);
+    markLive(i);
+    const keep = keepSet();
+
+    cards.forEach(function(el, idx){
+      if (!el) return;
+      const on = idx === i;
+      el.classList.toggle('active', on);
+      if (on && rotBtn) rotBtn.classList.toggle('on', el.dataset.land === '1');
+      if (on) {
+        let frame = frameOf(el);
+        if (!frame){
+          frame = document.createElement('iframe');
+          frame.className = 'shot-frame loading';
+          frame.setAttribute('title', feedList[idx].name || '');
+          el.querySelector('.shot-stage').appendChild(frame);
+        }
+        const fresh = !frame.src || frame.src === 'about:blank';
+        if (fresh) {
+          frame.onload = function(){ kickFrame(frame); };
+          frame.src = playUrl(feedList[idx].path) + (el.dataset.land === '1' ? '&o=land' : '');
+        } else {
+          // 复用已加载的页面：恢复渲染循环并把焦点交还，不再重放 start，避免重开一局
+          try{ frame.contentWindow.postMessage({ type:'resume', source:'game-shots' }, '*'); frame.contentWindow.focus(); }catch(e){}
+        }
+      } else if (keep[idx] === 1) {
+        // 在缓存窗口内：保留页面但暂停渲染循环，避免后台多局同时占用 CPU
+        const f2 = frameOf(el);
+        try{ if (f2) f2.contentWindow.postMessage({ type:'pause', source:'game-shots' }, '*'); }catch(e){}
+      }
+    });
+    updateRail(i);
+    resetStats();
+    // 当前这局跑起来后，把下一条的 iframe 提前加载好（预热态：加载完即暂停），
+    // 滑过去时直接 resume，不用再等一次冷加载
+    [i + 1, i + 2].forEach(function(k, order){
+      const g = feedList[k];
+      if (!g) return;
+      if (warmTimers[k]) clearTimeout(warmTimers[k]);
+      warmTimers[k] = setTimeout(function(){
+        if (current !== i) return;            // 用户已经滑走了就不预热了
+        if (Math.abs(current - k) > 2) return; // 已经离得太远，没必要再预热
+        const el = buildCard(k);
+        if (!el) return;
+        let f = frameOf(el);
+        if (f && f.src && f.src !== 'about:blank') return;   // 已经在加载/加载过
+        if (!f){
+          f = document.createElement('iframe');
+          f.className = 'shot-frame loading';
+          f.setAttribute('title', g.name || '');
+          el.querySelector('.shot-stage').appendChild(f);
+        }
+        f.onload = function(){ kickFrame(f); };
+        f.src = playUrl(g.path) + '&warm=1';
+        warmIdx = k;
+        liveLru = [k].concat(liveLru.filter(function(x){ return x !== k; }));
+        if (liveLru.length > KEEP) liveLru.length = KEEP;
+      }, order ? 1300 : 120);
+    });
+    updateHatCount();
+  }
+
+  const warmTimers = [];
+
+  // 个别游戏会整页刷新或自建全屏手势，导致适配层注入失效、整屏上下滑失灵。
+  // 这里定期体检当前这局：注入不在时把 iframe 的触摸交给父页处理，滑走照样有效。
+  setInterval(function(){
+    var el = cards[current];
+    if (!el) return;
+    var f = frameOf(el);
+    if (!f) return;
+    var ok = false;
+    try{
+      var w = f.contentWindow;
+      ok = !!(w && w.__shotAdapter);
+      if (!ok && w && w.frames){
+        for (var i = 0; i < w.frames.length; i++){
+          try{ if (w.frames[i].__shotAdapter) { ok = true; break; } }catch(e){}
+        }
+      }
+    }catch(e){ ok = false; }
+    // 注入在 → 交还给游戏；注入丢失（游戏自刷新/自建全屏手势）→ 收回触摸，父页接管换条
+    if (ok) f.classList.remove('loading');
+    else if (f.dataset.ready === '1') f.classList.add('loading');
+  }, 700);
+
+  function syncNavBtns(){
+    if (prevBtn) prevBtn.disabled = current <= 0;
+    if (nextBtn) nextBtn.disabled = current >= total - 1;
+  }
+  var navLock = 0;
+  function goTo(i){
+    if (locked) return;
+    var now = Date.now();
+    if (now - navLock < 320) return;   // 一次手势只切一条，防重复触发
+    navLock = now;
+    i = Math.max(0, Math.min(total-1, i));
+    feed.scrollTo({ top: i * feed.clientHeight, behavior: 'auto' });
+  }
+
+  // ---------- 锁定 / 横屏 / 摇杆开关 ----------
+  let locked = false;
+  let padOn = false;
+  // 用户在当前卡片上动过手，就认为这局已经在玩，不再按「停在菜单」把它摘掉
+  document.addEventListener('pointerdown', function(){
+    const el = cards[current];
+    if (el) el.dataset.touched = '1';
+  }, { capture:true, passive:true });
+  function activeFrame(){ const el = cards[current]; return el ? frameOf(el) : null; }
+  function postActive(msg){
+    const f = activeFrame();
+    if (!f || !f.contentWindow) return;
+    try{ f.contentWindow.postMessage(Object.assign({ source:'game-shots' }, msg), '*'); }catch(e){}
+  }
+  function setLock(on){
+    locked = !!on;
+    lockBtn.classList.toggle('on', locked);
+    lockBtn.textContent = locked ? '🔓' : '🔒';
+    lockBtn.setAttribute('aria-pressed', locked ? 'true' : 'false');
+    postActive({ type:'lock', on: locked });
+    if (locked) { feed.scrollTop = current * feed.clientHeight; }
+    hintText.textContent = locked ? 'Locked — tap 🔓 to swipe again' : 'Swipe up to try the next game';
+    showChrome();
+  }
+  function reloadActive(){
+    const el = cards[current];
+    if (!el) return;
+    const f = frameOf(el);
+    f.onload = function(){ kickFrame(f); if (locked) postActive({ type:'lock', on:true }); };
+    f.src = playUrl(feedList[current].path) + (el.dataset.land === '1' ? '&o=land' : '') + '&r=' + Date.now();
+  }
+  function toggleLand(){
+    const el = cards[current];
+    if (!el) return;
+    const land = el.dataset.land === '1';
+    el.dataset.land = land ? '0' : '1';
+    rotBtn.classList.toggle('on', !land);
+    hintText.textContent = land ? 'Back to portrait' : 'Landscape mode — tap ⟳ again to return';
+    showChrome();
+    reloadActive();
+  }
+  function togglePad(){
+    padOn = !padOn;
+    padBtn2.classList.toggle('on', padOn);
+    postActive({ type:'pad', on: padOn });
+    hintText.textContent = padOn ? 'Joystick on' : 'Joystick hidden';
+    showChrome();
+  }
+  if (retryBtn) retryBtn.onclick = function(){ reloadActive(); hintText.textContent = 'Restarted'; showChrome(); };
+  if (lockBtn) lockBtn.onclick = function(){ setLock(!locked); };
+  if (rotBtn) rotBtn.onclick = toggleLand;
+  if (padBtn2) padBtn2.onclick = togglePad;
+
+  let chromeTimer = null;
+  function showChrome(){
+    document.body.classList.remove('chrome-hidden');
+    clearTimeout(chromeTimer);
+    chromeTimer = setTimeout(function(){ document.body.classList.add('chrome-hidden'); }, 3200);
+  }
+  function updateRail(i){
+    showChrome();
+    // dots: only render a compact window around current to keep DOM light
+    dotsEl.innerHTML = '';
+    const start = Math.max(0, i-6), end = Math.min(total-1, i+6);
+    for (let k=start;k<=end;k++){
+      const d = document.createElement('button');
+      d.className = 'dot' + (k===i?' on':'');
+      d.setAttribute('aria-label', 'Game '+(k+1));
+      d.onclick = function(){ goTo(k); };
+      dotsEl.appendChild(d);
+    }
+    hintText.textContent = i < total-1 ? 'Swipe up to try the next game' : 'You reached the end — tap a game to replay';
+    syncNavBtns();
+  }
+
+  // ---------- 3. scroll → active card ----------
+  let scrollTimer = null;
+  feed.addEventListener('scroll', function(){
+    if (locked) {
+      // 锁定：强制吸附回当前这一局，避免误触滑走
+      const top = current * feed.clientHeight;
+      if (Math.abs(feed.scrollTop - top) > 1) feed.scrollTop = top;
+      return;
+    }
+    if (scrollTimer) return;
+    scrollTimer = requestAnimationFrame(function(){
+      scrollTimer = null;
+      const idx = Math.round(feed.scrollTop / feed.clientHeight);
+      if (idx >=0 && idx < total) activate(idx);
+    });
+  }, { passive:true });
+
+  // ---------- 4. input: wheel / touch / keyboard / buttons ----------
+  let wheelLock = false;
+  feed.addEventListener('wheel', function(e){
+    if (locked) { e.preventDefault(); return; }
+    if (wheelLock) { e.preventDefault(); return; }
+    if (Math.abs(e.deltaY) < 12) return;
+    wheelLock = true;
+    e.preventDefault();
+    goTo(current + (e.deltaY > 0 ? 1 : -1));
+    setTimeout(function(){ wheelLock = false; }, 650);
+  }, { passive:false });
+
+  let touchY = null, touchX = null;
+  feed.addEventListener('touchstart', function(e){
+    const t = e.changedTouches[0]; touchY = t.clientY; touchX = t.clientX;
+  }, { passive:true });
+  feed.addEventListener('touchend', function(e){
+    if (touchY === null) return;
+    const t = e.changedTouches[0];
+    const dy = t.clientY - touchY, dx = t.clientX - touchX;
+    if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx)){
+      goTo(current + (dy < 0 ? 1 : -1));
+    }
+    touchY = touchX = null;
+  }, { passive:true });
+
+  document.addEventListener('keydown', function(e){
+    if (['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)){ e.preventDefault(); goTo(current+1); }
+    else if (['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); goTo(current-1); }
+    else if (e.key === 'Home'){ e.preventDefault(); goTo(0); }
+    else if (e.key === 'End'){ e.preventDefault(); goTo(total-1); }
+  });
+
+  prevBtn.onclick = function(){ goTo(current-1); };
+  nextBtn.onclick = function(){ goTo(current+1); };
+
+  // ---------- 5. tilt / device orientation (hook for tilt-enabled games) ----------
+  function bindTilt(){
+    window.addEventListener('deviceorientation', function(ev){
+      if (!tiltEnabled) return;
+      const i = current;
+      const el = cards[i];
+      if (!el) return;
+      const frame = frameOf(el);
+      if (frame && frame.contentWindow){
+        frame.contentWindow.postMessage({
+          type: 'orientation',
+          beta: ev.beta, gamma: ev.gamma, alpha: ev.alpha,
+          source: 'game-shots'
+        }, '*');
+      }
+    });
+  }
+  // iOS 13+ requires an explicit permission gesture
+  function enableTilt(){
+    if (typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function'){
+      DeviceOrientationEvent.requestPermission().then(function(state){
+        tiltEnabled = (state === 'granted');
+      }).catch(function(){ tiltEnabled = false; });
+    } else {
+      tiltEnabled = true;
+    }
+    bindTilt();
+  }
+  // First tap anywhere asks for tilt permission; tilt-enabled games receive orientation data.
+  document.addEventListener('pointerdown', function once(){
+    enableTilt();
+    document.removeEventListener('pointerdown', once);
+  }, { once:true });
+
+  var lastNavMsg = 0;
+  // 游戏内左边缘上/下滑 → 切下一条（适配层转发）
+  window.addEventListener('message', function(e){
+    var d = e.data || {};
+    if (d.source === 'shot-player' && d.type === 'nav'){
+      var tnow = Date.now();
+      if (tnow - lastNavMsg < 700) return;   // 一次手势只认一次，防正反连发
+      lastNavMsg = tnow;
+      if (!locked) goTo(current + (d.dir > 0 ? 1 : -1));
+    }
+    // 适配层判定为横屏游戏 → 当条直接换掉，并记住，之后不再出现
+    if (d.source === 'shot-player' && d.type === 'land'){
+      // 适配层只报宽高比，由这里分级处理：窄的照常竖屏玩；16:9 类自动切成横屏模式，转手机即满屏
+      const ar = Number(d.ar) || 0;
+      const key = String(d.key || '').replace(/^games\//, '');
+      let idx = -1;
+      for (let k = 0; k < feedList.length; k++){ if (cleanDir(feedList[k].path) === key){ idx = k; break; } }
+      const el = idx >= 0 ? cards[idx] : null;
+      if (el && ar > 1.55 && el.dataset.land !== '1'){
+        el.dataset.land = '1';
+        if (idx === current){ rotBtn.classList.add('on'); reloadActive(); }
+      }
+      if (idx === current){
+        hintText.textContent = ar > 1.55 ? 'Turn your phone sideways — landscape game' : 'Swipe up to try the next game';
+      }
+      showChrome();
+    }
+    // 只能在原站/外链玩、不能在流里直接开局的，也剔除
+    if (d.source === 'shot-player' && d.type === 'external'){
+      hintText.textContent = 'Opening games only — skipped one';
+      dropGame(d.key, 'shots:external');
+      showChrome();
+    }
+    // 游戏自带屏幕按钮 → 摇杆默认关闭，避免两套按键同时出现
+    if (d.source === 'shot-player' && d.type === 'nativepad'){
+      padOn = false;
+      if (padBtn2) { padBtn2.classList.remove('on'); padBtn2.classList.add('dim'); }
+      hintText.textContent = 'This game has its own controls';
+      showChrome();
+    }
+    // 游戏内分数/关卡
+    if (d.source === 'shot-player' && d.type === 'ready'){
+      // 加载完成才让 iframe 接管触摸；加载期由父页的整屏手势负责换条
+      try{
+        var fr = e.source && cards[current] ? frameOf(cards[current]) : null;
+        if (fr && fr.contentWindow === e.source){ fr.classList.remove('loading'); fr.dataset.ready = '1'; }
+      }catch(err){}
+      rememberSpeed(cleanDir(d.key || ''), d.ms);
+    }
+    if (d.source === 'shot-player' && d.type === 'stat'){
+      const el = cards[current];
+      if (el && el.querySelector('.shot-frame') && e.source === el.querySelector('.shot-frame').contentWindow) applyStat(d);
+    }
+    // 加载完还停在菜单/设置页、点了开始也没进入游戏的：只记账，不原地抽卡
+    // （原地删除会让整条流位移、正在划的手势错位，下次进入时再过滤掉）
+    if (d.source === 'shot-player' && d.type === 'stuck'){
+      // 加载完还停在菜单/开始页的，说明没法「点开即玩」；用户已经在动的不动它
+      const el = cards[current];
+      if (el && el.dataset.touched !== '1'){
+        dropGame(d.key, 'shots:stuck2');
+        hintText.textContent = 'Skipped a menu-only game';
+        showChrome();
+      }else{
+        const dir = String(d.key || '').replace(/^games\//, '');
+        if (dir) rememberLand(dir, 'shots:stuck2');
+      }
+    }
+  });
+
+  // ---------- 6. 横屏游戏剔除 ----------
+  function storedSpeed(){
+    try{ return JSON.parse(localStorage.getItem('shots:speed') || '{}'); }catch(err){ return {}; }
+  }
+  function rememberSpeed(key, ms){
+    if (!key || !ms || ms <= 0) return;
+    try{
+      var sp = storedSpeed();
+      sp[key] = sp[key] ? Math.min(sp[key], Math.round(ms)) : Math.round(ms);
+      localStorage.setItem('shots:speed', JSON.stringify(sp));
+    }catch(e){}
+  }
+  function storedLand(bucket){
+    try{ return JSON.parse(localStorage.getItem(bucket || 'shots:land') || '[]'); }catch(err){ return []; }
+  }
+  function rememberLand(dir, bucket){
+    try{
+      const key = bucket || 'shots:land';
+      const a = storedLand(key);
+      if (a.indexOf(dir) === -1){ a.push(dir); localStorage.setItem(key, JSON.stringify(a)); }
+    }catch(err){}
+  }
+  function dropGame(key, bucket){
+    const dir = String(key || '').replace(/^games\//, '');
+    let idx = feedList.findIndex(function(g){ return cleanDir(g.path) === dir; });
+    if (idx < 0) return;
+    rememberLand(dir, bucket);
+    // 只摘掉这一张卡（不整屏重建）：后面的卡整体前移一格，正在跑的邻居不受影响
+    if (cards[idx]) cards[idx].remove();
+    cards.splice(idx, 1);
+    feedList.splice(idx, 1);
+    total = feedList.length;
+    updateHatCount();
+    cards.forEach(function(el, k){ if (el) el.dataset.index = k; });
+    if (!total) return;
+    current = -1;
+    const target = Math.min(idx, total - 1);
+    feed.scrollTop = target * feed.clientHeight;
+    activate(target);
+  }
+
+  // ---------- 7. init：先取适配清单，剔除横屏，可玩性高的排前面 ----------
+  // 人工白名单：只保留「确实能开局就玩 + 有实际玩法 + 竖屏」的游戏
+  // 2026-12-17 重选：全部在 390×844 真机视口实测过，横屏、黑屏、纯抽象、拼图类和同质玩法已剔除
+  const SHOTS_TRUSTED = ["Action/Archery-3D", "Action/Emoji-Horde-Survival", "Action/Ink-Raiders", "Action/Magic-Carpet-Wizard", "Action/Mario-Mix-2", "Action/Odyssey-Expedition", "Action/Odyssey-Voyage", "Action/Neural-Sight", "Action/Sandline", "Action/Space-Shooter-3D", "Action/Surge-For-Oinja", "Action/Voidbound", "Action/gunman", "Action/hellcat", "Action/inkwave", "Action/projectile-enemy", "Action/space-fighter", "Action/thunder-god", "Action/voxel-musou", "Arcade/Artillery", "Arcade/Agario", "Arcade/Block-Drop", "Arcade/Ball-Bouncing", "Arcade/Bubble-Break", "Arcade/Chain-Reaction", "Arcade/Doodling", "Arcade/Downhill-Dreamer", "Arcade/Hummingbird", "Arcade/Getting-Up-Here", "Arcade/Jump-Game", "Arcade/Icy-Tower", "Arcade/Kurve", "Arcade/Liquid-War", "Arcade/Lumenwright", "Arcade/Mini-Tower-Defense", "Arcade/Missile-Command", "Arcade/Obstacle-Dodge", "Arcade/Peggle", "Arcade/Pingu-Throw", "Arcade/Pulseforge", "Arcade/Qix", "Arcade/Scatter", "Arcade/Skyline", "Arcade/Stack-Tower", "Arcade/Strata", "Arcade/Suika", "Arcade/Timberbound", "Arcade/Void", "Arcade/Void-Runner", "Arcade/Voidrunner", "Arcade/Worms", "Arcade/balance-stack", "Arcade/breakoid", "Arcade/boom-dots", "Arcade/circle-path", "Arcade/color-dash", "Arcade/catch-me-if-you-can", "Arcade/crayon-space-bike", "Arcade/crowd-control", "Arcade/desi-mayhem", "Arcade/demon", "Arcade/dodge-master", "Arcade/dream-weaver", "Arcade/ellars", "Arcade/glass-step", "Arcade/jump-dot", "Arcade/one-car", "Arcade/pelican-pedal", "Arcade/red-light-green-light", "Arcade/road-cross", "Arcade/road-fighter", "Arcade/shape-collector", "Arcade/spaceman", "Arcade/stick-game", "Arcade/stick-toss", "Arcade/straight-rush", "Arcade/survival-run", "Arcade/swipe-assassin", "Arcade/tap-target", "Arcade/turbo-kart-rally", "Arcade/two-cars", "Arcade/two-cars-ai", "Astra/Dual-Realms", "Astra/Fruit-Ninja-Dojo", "Astra/Melon-Lab", "Astra/Last-Beacon", "Astra/Mosswing", "Astra/Race-Jimothy", "Astra/Thunderfall", "Casual/Aegis-Flora", "Casual/Emoji-Horde", "Casual/Emoji-Match-Three", "Casual/Fishing", "Casual/Interactive-Buddy", "Casual/Menagerie", "Casual/Number-Guess", "Casual/Two-Truths-One-Lie", "Casual/apoapsis", "Casual/bubble-pop", "Casual/candy-crusher", "Casual/buttermilk", "Casual/eclipsepredictor", "Casual/fruit-basket", "Casual/fruit-cosmics", "Casual/metropolis2k", "Casual/penalty", "FPS/Doodle-District", "Puzzle/Blind-Crest", "Puzzle/Cialdini-3D", "Puzzle/Color-Flood", "Puzzle/Fathom", "Puzzle/Escapement", "Puzzle/Firefly-Jar", "Puzzle/Jigsaw-HTML", "Puzzle/Nine-Holes", "Puzzle/Selfsame", "Puzzle/The-Fourth-Knock", "Puzzle/Tilt-Maze", "Puzzle/Tower-of-Hanoi", "Puzzle/cargo-stack", "Puzzle/circuit-bulb", "Puzzle/connected", "Puzzle/cut-rope", "Puzzle/floodline", "Puzzle/four-dots", "Puzzle/hex-puzzle", "Puzzle/laser-bounce", "Puzzle/link", "Puzzle/math-quest", "Puzzle/perfect-square", "Puzzle/number-merge", "Puzzle/slide-puzzle", "Puzzle/shape-fitter", "Puzzle/signal-circuit", "Puzzle/screw-master", "Puzzle/unruly", "Puzzle/words-of-wonder"];
+  // 卡片显示名：游戏库里的原名很多是内部代号（PLUMB、Moodswing、Lights On…），
+  // 刷到卡片上完全看不出是什么游戏，这里统一换成能一眼看懂的名字。
+  const SHOT_NAME = {
+    'Casual/Fishing': 'Deep Sea Fishing',
+    'Casual/Emoji-Match-Three': 'Emoji Match 3',
+    'Arcade/Missile-Command': 'Missile Command',
+    'Arcade/Mini-Tower-Defense': 'Tower Defense',
+    'Arcade/Peggle': 'Peg Bounce',
+    'Arcade/Pulseforge': 'Beat Pulse',
+    'Arcade/Jump-Game': 'Sky Jump',
+    'Arcade/Artillery': 'Artillery Duel',
+    'Puzzle/Escape-the-Maze': 'Escape the Maze',
+    'Puzzle/Nine-Holes': 'Mini Golf',
+    'Puzzle/Tilt-Maze': 'Tilt Maze',
+    'Puzzle/Color-Flood': 'Color Flood',
+    'Astra/Mosswing': 'Mosswing',
+    'Astra/Dual-Realms': 'Dual Realms',
+    'Arcade/Icy-Tower': 'Icy Tower',
+    'Arcade/Stack-Tower': 'Stack Tower',
+    'Arcade/Pingu-Throw': 'Pingu Throw',
+    'Arcade/Downhill-Dreamer': 'Downhill Dreamer'
+  };
+  function shotName(g){ return SHOT_NAME[cleanDir(g.path)] || g.name; }
+
+  function boot(){
+    try{
+      const stored = new Set(storedLand('shots:land').concat(storedLand('shots:external'), storedLand('shots:stuck2')));
+      feedList = feedList.filter(function(g){
+        const m = metaOf(g.path) || {};
+        // 先过适配线：score>=5 才是真正「点开就能玩」的（之前用 q 标记，混进了开局卡住/一屏静止的残次品）
+        if ((m.score || 0) < 5) return false;
+        // 再过人工白名单：剔除玩具、演示、没玩法的条目
+        if (SHOTS_TRUSTED.indexOf(cleanDir(g.path)) < 0) return false;
+        if (m.drag && !m.kbd) return false;   // 纯触屏拖动会和上下滑打架；有键盘的可以靠摇杆玩
+        return !m.land && !stored.has(cleanDir(g.path));
+      });
+      // 同名游戏只留一款（游戏库里存在同名的不同拷贝，刷起来就像重复）
+      const nameSeen = new Set();
+      feedList = feedList.filter(function(g){
+        const n = String(g.name || '').trim().toLowerCase();
+        if (n && nameSeen.has(n)) return false;
+        if (n) nameSeen.add(n);
+        return true;
+      });
+    }catch(e){}
+    try{
+      const speed = storedSpeed();
+      feedList.sort(function(a,b){
+        const ma = metaOf(a.path) || {}, mb = metaOf(b.path) || {};
+        const ka = cleanDir(a.path), kb = cleanDir(b.path);
+        // 先保证是可玩的游戏（跑满分=1），再在这个池子里按加载快慢排
+        if ((ma.shot ? 1 : 0) !== (mb.shot ? 1 : 0)) return (mb.shot ? 1 : 0) - (ma.shot ? 1 : 0);
+        // 实测加载快的排前（有实测数据的优先于没测过的）
+        const sa = speed[ka], sb = speed[kb];
+        if (sa && !sb) return -1;
+        if (sb && !sa) return 1;
+        if (sa && sb && Math.abs(sa - sb) > 250) return sa - sb;
+        // 未实测时用静态体积估：越小越快
+        const wa = ma.w == null ? 9999 : ma.w, wb = mb.w == null ? 9999 : mb.w;
+        return wa - wb;
+      });
+    }catch(e){}
+    // 每次打开都重新洗牌：不再总是同一批游戏抢在最前面被加载
+    for (let i = feedList.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = feedList[i]; feedList[i] = feedList[j]; feedList[j] = t;
+    }
+    // 尽量别让连续两次打开的第一款是同一个
+    try{
+      const lastFirst = localStorage.getItem('shots:first');
+      if (lastFirst && feedList.length > 1 && cleanDir(feedList[0].path) === lastFirst){
+        const j = 1 + Math.floor(Math.random() * (feedList.length - 1));
+        const t = feedList[0]; feedList[0] = feedList[j]; feedList[j] = t;
+      }
+      if (feedList[0]) localStorage.setItem('shots:first', cleanDir(feedList[0].path));
+    }catch(e){}
+    total = feedList.length;
+    updateHatCount();
+    if (total === 0) {
+      feed.innerHTML = '<div class="shot"><div class="shot-poster"><div class="poster-name">No portrait games yet</div></div></div>';
+      return;
+    }
+    cards = new Array(total).fill(null);
+    activate(0);
+  }
+  boot();
+  fetch('/shots/manifest.json')
+    .then(function(r){ return r.ok ? r.json() : {}; })
+    .then(function(m){ if (m && Object.keys(m).length) Object.assign(SHOT_META, m); })
+    .catch(function(){});
+})();
+</script>
+</body>
+</html>
+

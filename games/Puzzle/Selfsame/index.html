@@ -1232,7 +1232,7 @@ function drawCrate(cx, cy, lit) {
   g.fillStyle = 'rgba(0,0,0,.4)';
   g.beginPath(); g.ellipse(cx, cy + s * .92, s * .92, s * .3, 0, 0, 6.2832); g.fill();
   var gr = g.createLinearGradient(0, cy - s, 0, cy + s);
-  gr.addColorStop(0, '#9a7748'); gr.addColorStop(1, '#5f4728');
+  gr.addColorStop(0, '#9a4168'); gr.addColorStop(1, '#5f4728');
   g.fillStyle = gr; rr(g, cx - s, cy - s, s * 2, s * 2, t * .1); g.fill();
   g.strokeStyle = '#3d2d19'; g.lineWidth = Math.max(1.4, t * .045);
   rr(g, cx - s, cy - s, s * 2, s * 2, t * .1); g.stroke();

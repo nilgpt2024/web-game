@@ -552,13 +552,17 @@ body.chrome-hidden .next-pill{opacity:.35}
     clearAuto();
     paintAuto();
     var fill = document.getElementById('progFill');
-    if (fill) fill.style.width = '0%';
+    // 进度条回到"整条流的位置"，不再显示倒计时
+    if (fill && total) fill.style.width = (((current + 1) / total) * 100).toFixed(1) + '%';
     if (hintText) hintText.textContent = 'Autoplay paused — you are in control';
     showChrome();
   }
   // 只认真人操作：合成事件（isTrusted=false）一律忽略，否则自动演示会把自己关掉
   function realInput(e){
     if (!e || e.isTrusted === false) return;
+    var t = e.target;
+    // 点导航/工具按钮不算"在玩"，不打断自动播放
+    if (t && t.closest && t.closest('#prevBtn,#nextBtn,#dots,#autoBtn,#padBtn2,#lockBtn,#rotBtn,#nextPill,#frameHint')) return;
     killAuto();
   }
   function bindDoc(doc){

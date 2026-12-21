@@ -890,6 +890,78 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     window.addEventListener('resize', function(){ knob.style.transform = 'translate(0,0)'; releaseAll(); });
   }
   bindStick();
+  // ---------- 自动演示·手柄分支：键盘类游戏(pad=1) 无人操作时，自动推摇杆 + 按 A/B ----------
+  var demoPadT = null, demoPadStep = 0, demoPadTouched = false, demoPadHeld = [];
+  var knobEl = document.getElementById('stick-knob');
+  var padBox = document.getElementById('pad');
+
+  function demoPadRelease(){
+    demoPadHeld.forEach(function(c){ post('key', { code: c, down: false }); });
+    demoPadHeld = [];
+    if (knobEl) knobEl.style.transform = 'translate(0,0)';
+  }
+  function demoPadStop(){ if (demoPadT){ clearInterval(demoPadT); demoPadT = null; } demoPadRelease(); }
+  function demoPadKnob(lx, ly){ if (knobEl) knobEl.style.transform = 'translate(' + lx + 'px,' + ly + 'px)'; }
+
+  var DEMO_DIRS = [
+    { k:['ArrowRight'], x:30, y:0 },
+    { k:['ArrowRight','ArrowDown'], x:24, y:24 },
+    { k:['ArrowDown'], x:0, y:30 },
+    { k:['ArrowLeft','ArrowDown'], x:-24, y:24 },
+    { k:['ArrowLeft'], x:-30, y:0 },
+    { k:['ArrowLeft','ArrowUp'], x:-24, y:-24 },
+    { k:['ArrowUp'], x:0, y:-30 },
+    { k:['ArrowRight','ArrowUp'], x:24, y:-24 }
+  ];
+
+  function demoPadTap(code, hold){
+    setTimeout(function(){
+      if (demoPadTouched) return;
+      post('key', { code: code, down: true });
+      setTimeout(function(){ post('key', { code: code, down: false }); }, hold || 90);
+    }, 300);
+  }
+
+  function demoPadPulse(){
+    if (demoPadTouched || !padOn){ demoPadStop(); return; }
+    var d = DEMO_DIRS[demoPadStep % DEMO_DIRS.length];
+    demoPadStep++;
+    demoPadRelease();
+    if (padBox) padBox.classList.add('touched');
+    demoPadKnob(d.x, d.y);
+    demoPadHeld = d.k.slice();
+    d.k.forEach(function(c){ post('key', { code: c, down: true }); });
+    setTimeout(function(){
+      demoPadRelease();
+      if (padBox && !demoPadTouched && demoPadStep % 2 === 0) padBox.classList.remove('touched');
+    }, 620);
+    if (demoPadStep % 3 === 0) demoPadTap('Space', 90);
+    if (demoPadStep % 5 === 0) demoPadTap('KeyZ', 140);
+  }
+
+  function demoPadBoot(){
+    if (!padOn || demoPadTouched) return;
+    // 先敲 Enter / Space 跳过开始遮罩
+    [['Enter', 70], ['Space', 100]].forEach(function(p){
+      setTimeout(function(){
+        if (demoPadTouched) return;
+        post('key', { code: p[0], down: true });
+        setTimeout(function(){ post('key', { code: p[0], down: false }); }, p[1]);
+      }, 1400);
+    });
+    if (demoPadT) clearInterval(demoPadT);
+    demoPadT = setInterval(demoPadPulse, 1250);
+  }
+
+  ['pointerdown','keydown','touchstart'].forEach(function(t){
+    window.addEventListener(t, function(){
+      if (demoPadTouched) return;
+      demoPadTouched = true;
+      demoPadStop();
+      if (padBox) padBox.classList.remove('touched');
+    }, { capture:true, passive:true });
+  });
+  setTimeout(demoPadBoot, 2600);
   // ---------- 与游戏自带按键互斥：有摇杆就藏游戏内按钮，有按钮就不出摇杆 ----------
   var padUserSet = false;
   var nativeEls = [];
@@ -950,6 +1022,8 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;
     scanNative();
     // 只有用户手动打开摇杆时才藏游戏内按键；自动为键盘游戏挂摇杆时不动游戏 UI（否则会把开始按钮藏掉）
     hideNative(on && padUserSet);
+    // 摇杆打开后，让自动演示接着推手柄
+    if (typeof demoPadBoot === 'function'){ if (on) setTimeout(demoPadBoot, 500); else if (typeof demoPadStop === 'function') demoPadStop(); }
   }
   setPad(wantPad);
 

@@ -544,17 +544,52 @@ body.chrome-hidden .next-pill{opacity:.35}
       goTo(nxt);
     }, AUTO_MS);
   }
-  function userActed(){
-    // 任何真实操作都重新计时，不打断当前游戏
-    if (autoOn) scheduleAuto();
+  // 用户本人一旦动手（不管是点手柄、按 A/B、还是敲键盘），立刻永久关掉自动翻页：
+  // 正在玩的时候绝不能被自动滑走。想恢复像短剧一样的自动播放，点 ▶ 即可。
+  function killAuto(){
+    if (!autoOn) return;
+    autoOn = false;
+    clearAuto();
+    paintAuto();
+    var fill = document.getElementById('progFill');
+    if (fill) fill.style.width = '0%';
+    if (hintText) hintText.textContent = 'Autoplay paused — you are in control';
+    showChrome();
+  }
+  // 只认真人操作：合成事件（isTrusted=false）一律忽略，否则自动演示会把自己关掉
+  function realInput(e){
+    if (!e || e.isTrusted === false) return;
+    killAuto();
+  }
+  function bindDoc(doc){
+    if (!doc || doc.__gsInput || typeof doc.addEventListener !== 'function') return;
+    try{
+      doc.__gsInput = 1;
+      ['pointerdown','touchstart','keydown','wheel'].forEach(function(t){
+        doc.addEventListener(t, realInput, {capture:true, passive:true});
+      });
+    }catch(e){}
+  }
+  // 游戏是 iframe 套 iframe，触摸落在最里层文档里，事件不会冒泡到父页，
+  // 所以要递归进每一层文档挂监听
+  function bindTree(w, depth){
+    if (!w || (depth || 0) > 3) return;
+    var doc = null;
+    try{ doc = w.document; }catch(e){ return; }
+    bindDoc(doc);
+    try{
+      for (var i = 0; i < w.frames.length; i++) bindTree(w.frames[i], (depth || 0) + 1);
+    }catch(e){}
   }
   ['pointerdown','touchstart','wheel','keydown'].forEach(function(t){
-    document.addEventListener(t, userActed, {capture:true, passive:true});
+    document.addEventListener(t, realInput, {capture:true, passive:true});
   });
-  window.addEventListener('message', function(e){
-    var d = e.data || {};
-    if (d && d.source === 'shot-player' && (d.type === 'played' || d.type === 'ready')) userActed();
-  });
+  // 当前这局的 iframe 树，常驻轮询补挂（页面刷新/换源后新文档没有标记就会重挂）
+  setInterval(function(){
+    var f = activeFrame();
+    if (!f) return;
+    try{ if (f.contentWindow) bindTree(f.contentWindow, 0); }catch(e){}
+  }, 1200);
   if (autoBtn) autoBtn.onclick = function(){ autoOn = !autoOn; paintAuto(); scheduleAuto(); };
   paintAuto();
 

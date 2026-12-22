@@ -416,6 +416,7 @@ body.chrome-hidden .next-pill{opacity:.35}
     if (i === current) return;
     current = i;
     warmIdx = -1;
+    deadSig = ''; deadSame = 0; deadRestarts = 0;
     scheduleAuto();
     // 按顺序补齐到 i+2：不跳号，滚动位置与索引永远一一对应
     for (let k = 0; k <= i+2 && k < total; k++) buildCard(k);
@@ -503,6 +504,58 @@ body.chrome-hidden .next-pill{opacity:.35}
     if (ok) f.classList.remove('loading');
     else if (f.dataset.ready === '1') f.classList.add('loading');
   }, 700);
+
+  // ---------- 死局自愈：自动演示时画面若长时间一动不动（Game Over / 结算屏 / 卡住的黑屏），
+  // 就自动重开这一局。绝不把一具"尸体画面"当成一条内容播给新用户看。
+  // 只探同源画布、纯色画面不判、真人一动手就彻底停手，不干扰真实操作。
+  var deadSig = '', deadSame = 0, deadRestarts = 0;
+  var probeCv = document.createElement('canvas'); probeCv.width = probeCv.height = 32;
+  function biggestCanvas(w, depth){
+    var best = null;
+    try{
+      var cv = w.document.getElementsByTagName('canvas');
+      for (var i=0;i<cv.length;i++){
+        var c = cv[i];
+        if (c.width > 60 && c.height > 60 && (!best || c.width*c.height > best.width*best.height)) best = c;
+      }
+    }catch(e){}
+    if (best) return best;
+    if ((depth||0) < 2){
+      try{ for (var k=0;k<w.frames.length;k++){ var r = biggestCanvas(w.frames[k], (depth||0)+1); if (r) return r; } }catch(e){}
+    }
+    return null;
+  }
+  function frameSig(){
+    var f = activeFrame();
+    if (!f || !f.contentWindow) return null;
+    var c = biggestCanvas(f.contentWindow, 0);
+    if (!c || !c.width) return null;
+    try{
+      var x = probeCv.getContext('2d');
+      x.clearRect(0,0,32,32);
+      x.drawImage(c, 0, 0, 32, 32);
+      var d = x.getImageData(0,0,32,32).data, sum = 0, mn = 255, mx = 0;
+      for (var i=0;i<d.length;i+=4){ var v=(d[i]+d[i+1]+d[i+2])/3; sum+=v; if(v<mn)mn=v; if(v>mx)mx=v; }
+      if (mx - mn < 8) return null;      // 纯色/空白画面：分辨不出动静，不乱重开
+      return String(sum)+'|'+String(mx-mn);
+    }catch(e){ return null; }            // 画布被跨域图污染，放弃探测
+  }
+  function deadWatch(){
+    if (!autoOn || locked) { deadSig=''; deadSame=0; return; }   // 用户接管/锁定 → 完全不干预
+    var sig = frameSig();
+    if (sig === null) { deadSig=''; deadSame=0; return; }
+    if (sig === deadSig) deadSame++; else { deadSig = sig; deadSame = 0; }
+    if (deadSame >= 5 && deadRestarts < 3){      // 约 12.5 秒画面像素完全没变化
+      deadSame = 0; deadSig = ''; deadRestarts++;
+      var el = cards[current], f = frameOf(el);
+      if (!f) return;
+      f.onload = function(){ kickFrame(f); if (locked) postActive({type:'lock', on:true}); if (padOn) postActive({type:'pad', on:true}); };
+      f.src = playUrl(feedList[current].path) + (el.dataset.land === '1' ? '&o=land' : '') + '&r=' + Date.now();
+      if (hintText) hintText.textContent = 'Stuck game — auto restarted';
+      showChrome();
+    }
+  }
+  setInterval(deadWatch, 2500);
 
   function syncNavBtns(){
     if (prevBtn) prevBtn.disabled = current <= 0;
@@ -870,10 +923,28 @@ body.chrome-hidden .next-pill{opacity:.35}
   // ---------- 7. init：先取适配清单，剔除横屏，可玩性高的排前面 ----------
   // 人工白名单：只保留「确实能开局就玩 + 有实际玩法 + 竖屏」的游戏
   // 2026-12-17 重选：全部在 390×844 真机视口实测过，横屏、黑屏、纯抽象、拼图类和同质玩法已剔除
-  const SHOTS_TRUSTED = ["Astra/Mosswing", "Astra/Dual-Realms", "Arcade/Icy-Tower", "Arcade/Jump-Game", "Arcade/Downhill-Dreamer", "Arcade/Stack-Tower", "Arcade/Peggle", "Arcade/Pingu-Throw", "Arcade/Missile-Command", "Arcade/Pulseforge", "Arcade/Artillery", "Arcade/Mini-Tower-Defense", "Casual/Fishing", "Casual/Emoji-Match-Three", "Puzzle/Nine-Holes", "Puzzle/Escape-the-Maze", "Puzzle/Tilt-Maze", "Puzzle/Color-Flood", "Arcade/Bubble-Break", "Arcade/Hummingbird", "Arcade/Getting-Up-Here", "Arcade/Scatter", "Arcade/Strata", "Arcade/Suika", "Arcade/Void", "Arcade/Vodrunner", "Arcade/Ball-Bouncing", "Action/Magic-Carpet-Wizard", "Action/Odyssey-Expedition", "Action/Odyssey-Voyage", "Action/Archery-3D", "Arcade/Agario", "Astra/Melon-Lab", "Astra/Fruit-Ninja-Dojo", "Casual/Number-Guess", "Casual/Aegis-Flora", "Casual/Interactive-Buddy", "Astra/Last-Beacon", "Puzzle/Blind-Crest", "Puzzle/Firefly-Jar", "Puzzle/Escapement", "Puzzle/Fathom", "Puzzle/Selfsame", "Puzzle/math-quest", "Puzzle/number-merge", "Puzzle/signal-circuit", "Puzzle/shape-fitter", "Puzzle/words-of-wonder", "Arcade/circle-path", "Arcade/road-cross", "Arcade/tap-target", "Arcade/swipe-assassin", "Arcade/dodge-master", "Arcade/glass-step", "Arcade/jump-dot", "Arcade/perfect-square", "Arcade/ellars", "Arcade/red-light-green-light", "Casual/bubble-pop", "Casual/candy-crusher"];
+  const SHOTS_TRUSTED = ["Astra/Mosswing", "Arcade/Icy-Tower", "Arcade/Jump-Game", "Arcade/Downhill-Dreamer", "Arcade/Stack-Tower", "Arcade/Peggle", "Arcade/Pingu-Throw", "Arcade/Missile-Command", "Arcade/Pulseforge", "Arcade/Artillery", "Arcade/Mini-Tower-Defense", "Casual/Fishing", "Casual/Emoji-Match-Three", "Puzzle/Nine-Holes", "Puzzle/Escape-the-Maze", "Puzzle/Tilt-Maze", "Puzzle/Color-Flood", "Arcade/Bubble-Break", "Arcade/Hummingbird", "Arcade/Getting-Up-Here", "Arcade/Scatter", "Arcade/Strata", "Arcade/Suika", "Arcade/Void", "Arcade/Ball-Bouncing", "Action/Magic-Carpet-Wizard", "Action/Odyssey-Expedition", "Action/Odyssey-Voyage", "Action/Archery-3D", "Arcade/Agario", "Astra/Fruit-Ninja-Dojo", "Casual/Number-Guess", "Casual/Aegis-Flora", "Casual/Interactive-Buddy", "Puzzle/Blind-Crest", "Puzzle/Firefly-Jar", "Puzzle/Escapement", "Puzzle/Fathom", "Puzzle/Selfsame", "Puzzle/math-quest", "Puzzle/number-merge", "Puzzle/signal-circuit", "Puzzle/shape-fitter", "Puzzle/words-of-wonder", "Arcade/circle-path", "Arcade/road-cross", "Arcade/tap-target", "Arcade/swipe-assassin", "Arcade/dodge-master", "Arcade/glass-step", "Arcade/jump-dot", "Arcade/ellars", "Arcade/red-light-green-light", "Casual/bubble-pop", "Casual/candy-crusher", "Astra/Apex-Club", "Arcade/Qix", "Arcade/Kurve", "Arcade/Liquid-War", "Arcade/Skyline", "Arcade/Webcraft", "Arcade/Worms", "Arcade/Void-Runner", "Arcade/turbo-kart-rally", "Arcade/Timberbound", "Arcade/Chain-Reaction", "Arcade/Duck-Hunt", "Arcade/Block-Drop", "Action/cliffwalkers", "Action/hellcat", "Casual/tower", "Casual/Emoji-Horde", "Casual/apoapsis"];
   // 卡片显示名：游戏库里的原名很多是内部代号（PLUMB、Moodswing、Lights On…），
   // 刷到卡片上完全看不出是什么游戏，这里统一换成能一眼看懂的名字。
   const SHOT_NAME = {
+  "Astra/Apex-Club": "Apex Club",
+  "Arcade/Qix": "Qix",
+  "Arcade/Kurve": "Kurve",
+  "Arcade/Liquid-War": "Liquid War",
+  "Arcade/Skyline": "Skyline",
+  "Arcade/Webcraft": "Webcraft",
+  "Arcade/Worms": "Worms",
+  "Arcade/Void-Runner": "Void Runner",
+  "Arcade/turbo-kart-rally": "Turbo Kart Rally",
+  "Arcade/Timberbound": "Timberbound",
+  "Arcade/Chain-Reaction": "Chain Reaction",
+  "Arcade/Duck-Hunt": "Duck Hunt",
+  "Arcade/Block-Drop": "Block Drop",
+  "Action/cliffwalkers": "Cliff Walkers",
+  "Action/hellcat": "Hellcat",
+  "Casual/tower": "Tower Builder",
+  "Casual/Emoji-Horde": "Emoji Horde",
+  "Casual/apoapsis": "Apoapsis",
   "Casual/Fishing": "Deep Sea Fishing",
   "Casual/Emoji-Match-Three": "Emoji Match 3",
   "Arcade/Missile-Command": "Missile Command",

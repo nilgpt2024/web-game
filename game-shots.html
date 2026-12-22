@@ -1417,7 +1417,7 @@ body.chrome-hidden .next-pill{opacity:.35}
   }
   // 游戏自带的键盘键位提示（Move: ←/→ · Jump: ↑ · Kick: Space、WASD、Press Space、DFJK…）
   // 和我们的虚拟摇杆是重复的一套提示，刷到的人会以为"这游戏要用键盘"。这里把它们藏掉，只留摇杆。
-  var KEY_HINT = /(wasd|arrow key|arrow keys|press space|space to|space key|shift|keyboard|a\/d|\bd ?f ?j ?k\b|←|→|↑|↓)/i;
+  var KEY_HINT = /(wasd|arrow key|arrow keys|press space|space to|space key|shift|keyboard|a\/d|\bd ?f ?j ?k\b|←|→|↑|↓|or space|\bspace\b to|hold anywhere)/i;
   function hideKeyLegends(w, depth){
     if (!w || (depth || 0) > 3) return;
     var doc = null;

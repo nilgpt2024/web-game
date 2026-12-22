@@ -12,11 +12,29 @@
 
 A beautiful and cool HTML5 game collection homepage featuring carefully categorized mini-games.
 
-**▶ Play all games online: [game.suipce.com](https://game.suipce.com)** — 450+ free browser games, no download needed.
+**▶ Play all games online: [game.suipce.com](https://game.suipce.com)** — 416 free AI-generated and open-source browser games, no download, no signup.
+
+**▶ Or swipe them: [Game Shots](https://game.suipce.com/game-shots)** — a portrait feed where each game opens already running.
 
 [⚡ Quick Start](QUICKSTART.md) | [📖 Documentation](https://github.com/nilgpt2024/web-game#readme) | [🚀 Deployment Guide](docs/DEPLOYMENT.md) | [🐛 Report Issue](https://github.com/nilgpt2024/web-game/issues)
 
 </div>
+
+---
+
+## 🎬 Game Shots — 60 games in one swipeable portrait feed
+
+[![Game Shots](https://raw.githubusercontent.com/nilgpt2024/web-game/main/og-game-shots.png)](https://game.suipce.com/game-shots)
+
+Instead of browsing a grid, swipe up to the next game like a short-video feed:
+
+- **Opens already playing** — no start screen to click through before the game runs
+- **Portrait only** — every game in the pool is portrait-safe; no "please rotate your device"
+- **Auto-demo** — each title plays itself for ~15s, then advances; the moment you touch it, auto-advance stops for good
+- **On-screen pad mapped to keyboard games** — WASD/arrow titles get a real virtual joystick + A/B that drives the game, not a second competing controller
+- **Swipe-up guarded** — drags and joystick moves inside the game never get eaten by the feed gesture
+
+Try it: **https://game.suipce.com/game-shots**
 
 ---
 

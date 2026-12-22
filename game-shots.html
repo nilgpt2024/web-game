@@ -1374,6 +1374,57 @@ body.chrome-hidden .next-pill{opacity:.35}
     } catch (e) { /* noop */ }
   }
 
+  // ---------- 自动开局：不少游戏点进来先摆一张 How to Play / [Play Game] 的封面，
+  // 往 body 派合成事件按不到按钮，刷到的人看到的就是"一个不能玩的画面"。
+  // 这里真去点那个开始按钮（递归进每一层同源 iframe），点着就停，不碰别的控件。
+  function clickStartIn(w, depth){
+    if (!w || (depth || 0) > 3) return false;
+    var doc = null;
+    try{ doc = w.document; }catch(e){ return false; }
+    var cands = [];
+    try{
+      var all = doc.querySelectorAll('button,[role="button"],a,input[type="button"],input[type="submit"],div,span');
+      for (var i = 0; i < all.length; i++){
+        var el = all[i];
+        var txt = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+        var val = String(el.value || '').trim();
+        var label = txt || val;
+        if (!label || label.length > 26) continue;
+        if (!/^(play|play game|play now|start|start game|start now|tap to start|tap to play|begin|go|ready|lets go|let's go|new game)$/i.test(label)) continue;
+        var r = el.getBoundingClientRect();
+        if (r.width < 40 || r.height < 18) continue;
+        var st = w.getComputedStyle(el);
+        if (!st || st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0') continue;
+        cands.push(el);
+      }
+    }catch(e){}
+    if (cands.length){
+      var b = cands[0];
+      try{
+        ['pointerdown','mousedown','pointerup','mouseup','click'].forEach(function(t){
+          b.dispatchEvent(new w.MouseEvent(t, { bubbles:true, cancelable:true, view:w }));
+        });
+        if (typeof b.click === 'function') b.click();
+      }catch(e){}
+      return true;
+    }
+    try{
+      for (var k = 0; k < w.frames.length; k++){ if (clickStartIn(w.frames[k], (depth || 0) + 1)) return true; }
+    }catch(e){}
+    return false;
+  }
+  function autoStart(){
+    if (!autoOn) return;
+    for (var t = 0; t < 6; t++){
+      setTimeout(function(){
+        if (!autoOn) return;
+        var f = activeFrame();
+        if (!f || !f.contentWindow) return;
+        try{ clickStartIn(f.contentWindow, 0); }catch(e){}
+      }, 700 + t * 900);
+    }
+  }
+
   function updateHatCount(){
     if (idxChip) idxChip.textContent = Math.max(1, current + 1) + ' / ' + total;
     if (progFill && total) progFill.style.width = (((current + 1) / total) * 100).toFixed(1) + '%';

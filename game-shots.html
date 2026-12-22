@@ -126,8 +126,10 @@ button{font:inherit;color:inherit}
 .dot.on{background:var(--accent);height:14px;border-radius:6px}
 
 /* bottom hint */
-.hint{position:absolute;left:50%;top:calc(62px + var(--safe-top));transform:translateX(-50%);z-index:15;
-  display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;font-weight:600;pointer-events:none;
+.hint{position:absolute;left:50%;bottom:calc(104px + var(--safe-bottom));transform:translateX(-50%);z-index:15;
+  display:flex;align-items:center;gap:8px;color:#e8ecf5;font-size:12px;font-weight:600;pointer-events:none;
+  background:rgba(8,10,18,.62);border:1px solid rgba(255,255,255,.10);border-radius:999px;padding:7px 14px;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);white-space:nowrap};
   animation:hintFloat 2.4s ease-in-out infinite}
 @keyframes hintFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-5px)}}
 .hint svg{width:16px;height:16px}

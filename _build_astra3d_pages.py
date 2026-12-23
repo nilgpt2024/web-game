@@ -289,6 +289,7 @@ def build_pages():
             "angle": esc(copy["angle"]), "howto": esc(copy["howto"]), "caveat": esc(copy["caveat"]),
             "post": post_html, "url": esc(url), "ld": ld, "related": rel_html,
             "compare": esc(compare), "extra": esc(EXTRA[slug]), "facts": facts,
+            "fsbtn": ("""<button type="button" onclick="var w=document.getElementById('playWrap');if(w){if(document.fullscreenElement){document.exitFullscreen()}else{w.requestFullscreen&&w.requestFullscreen()}}">⛶ Fullscreen</button>""" if embed else ""),
         }
         page = PAGE
         for k, v in mapping.items():
@@ -340,6 +341,8 @@ PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 .body p{color:var(--text-secondary);line-height:1.8;margin:0 0 1rem}
 .cred{background:rgba(124,108,255,.07);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:14px 16px;margin:1.6rem 0;color:var(--text-secondary);font-size:.9rem;line-height:1.7}
 .cred a{color:var(--accent)}
+main,.cred{box-sizing:border-box}
+.cred{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
 .facts{width:100%;border-collapse:collapse;margin:6px 0 18px;font-size:.9rem}
 .facts td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.08);color:var(--text-secondary)}
 .facts tr td:first-child{width:38%;color:var(--text-primary,#e6ecf5);font-weight:600}
@@ -356,9 +359,9 @@ PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <main class="g3">
 <div class="crumb"><a href="../../../">Home</a> / <a href="../../../astra-3d-games">AI 3D Games</a> / <span>@@name@@</span></div>
 <h1>@@name@@</h1>
-<div class="meta">by <b>@@creator@@</b> · built with <b>@@model@@</b> · @@tags@@ · hosted on <b>@@host@@</b></div>
+<div class="meta">by <b>@@creator@@</b> · built with <b>GPT-6.3 Astra</b> · @@tags@@ · hosted on <b>@@host@@</b></div>
 <section class="panel">@@play@@
-<div class="bar"><button type="button" onclick="var w=document.getElementById('playWrap');if(w){if(document.fullscreenElement){document.exitFullscreen()}else{w.requestFullscreen&&w.requestFullscreen()}}">⛶ Fullscreen</button>
+<div class="bar">@@fsbtn@@
 <a href="@@url@@" target="_blank" rel="noopener nofollow">Original build ↗</a>
 <a href="../../../astra-3d-games">All 30 AI 3D games</a></div>
 </section>

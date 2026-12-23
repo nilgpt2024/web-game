@@ -102,12 +102,12 @@ def build_js_block(games):
         source = "GPT Astra 3D · rpcx.io 合集"
         fields = [
             "name: " + jsq(name), "lang: 'no_need'", "added: '2026-12-23'",
-            "path: " + jsq(g["url"]), "preview: " + jsq(cover),
+            "path: " + jsq("games/Astra3D/%s/index.html" % slug), "preview: " + jsq(cover),
             "icon: " + jsq(ICONS.get(slug, "🎮")), "desc: " + jsq(desc),
             "nameZh: " + jsq(zh_name), "descZh: " + jsq(zh_desc),
             "author: " + jsq(g.get("creator", "")), "source: " + jsq(source),
             "model: 'GPT-6.3 Astra'", "post: " + jsq(g.get("tweet", "")),
-            "tags: " + jsq(tags), "external: true", "isNew: true",
+            "tags: " + jsq(tags), "externalUrl: " + jsq(g["url"]), "external: true", "isNew: true",
         ]
         lines.append("        { " + ", ".join(fields) + " },")
     lines[-1] = lines[-1].rstrip(",")
@@ -156,7 +156,7 @@ def build_hub(games):
         tagname = " / ".join(g.get("tags", []))
         author = g.get("creator", "")
         block = (
-            '<a class="hub-card" href="' + esc(g["url"]) + '" target="_blank" rel="noopener noreferrer">\n'
+            '<a class="hub-card" href="games/Astra3D/' + slug + '/">\n'
             '  <div class="hub-media">' + img + '<span class="hub-badge">' + esc(ICONS.get(slug, "🎮")) + '</span></div>\n'
             '  <div class="hub-body"><h3>' + esc(name) + '</h3><p>' + esc(desc) + '</p>'
             '<span class="hub-credit">by ' + esc(author) + ' · ' + esc(tagname) + '</span></div>\n</a>'

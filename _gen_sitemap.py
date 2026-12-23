@@ -50,6 +50,7 @@ static_pages = [
     ("", "index.html", 1.0, "daily"),
     ("game-shots", "game-shots.html", 0.9, "daily"),
     ("astra-games", "astra-games.html", 0.9, "daily"),
+    ("astra-3d-games", "astra-3d-games.html", 0.9, "daily"),
     ("best-ai-browser-games", "best-ai-browser-games.html", 0.9, "daily"),
     ("ai-games-that-feel-like-real-games", "ai-games-that-feel-like-real-games.html", 0.9, "weekly"),
     ("html5-games-like-console-games", "html5-games-like-console-games.html", 0.9, "weekly"),

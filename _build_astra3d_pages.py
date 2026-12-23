@@ -253,13 +253,23 @@ def build_pages():
             '</tbody></table>'
         ) % (esc(creator), esc(tags), esc(host), esc(frame_state))
 
-        related = [s for s in order if s != slug][idx:idx + 6]
-        if len(related) < 6:
-            related += [s for s in order if s != slug and s not in related][:6 - len(related)]
+        # 相关内链：同品类优先（最多 10）+ 其余按 idx 轮转补齐到 24，避免孤岛页
+        same_kind = [s for s in order if s != slug and KIND[s] == KIND[slug]][:10]
+        others = [s for s in order if s != slug and s not in same_kind]
+        rot = others[idx % len(others):] + others[:idx % len(others)]
+        related = (same_kind + rot)[:24]
         rel_html = "".join(
             '<a href="../%s/" class="rel-card"><img src="../../../assets/astra3d/%s.webp" alt="%s" loading="lazy">'
             '<span>%s</span></a>' % (r, r, esc(COPY[r]["short"]), esc(COPY[r]["short"])) for r in related
         )
+        # 同作者的其他作品（便于形成作者簇，目前只有 VibeCreAI 有两款）
+        same_author = [s for s in order if s != slug and g.get(s, {}).get("creator") == creator]
+        author_html = ""
+        if same_author:
+            links = "、".join(
+                '<a href="../%s/">%s</a>' % (s, esc(COPY[s]["short"])) for s in same_author
+            )
+            author_html = '<p class="same-author">Also by %s on this shelf: %s.</p>' % (esc(creator), links)
 
         post_html = (', and the original post is <a href="%s" target="_blank" rel="noopener nofollow">here</a>' % esc(post)) if post else ""
         assert True
@@ -288,7 +298,7 @@ def build_pages():
             "play": play_html, "intro": esc(intro), "hook": esc(copy["hook"]),
             "angle": esc(copy["angle"]), "howto": esc(copy["howto"]), "caveat": esc(copy["caveat"]),
             "post": post_html, "url": esc(url), "ld": ld, "related": rel_html,
-            "compare": esc(compare), "extra": esc(EXTRA[slug]), "facts": facts,
+            "compare": esc(compare), "extra": esc(EXTRA[slug]), "facts": facts, "author": author_html,
             "fsbtn": ("""<button type="button" onclick="var w=document.getElementById('playWrap');if(w){if(document.fullscreenElement){document.exitFullscreen()}else{w.requestFullscreen&&w.requestFullscreen()}}">⛶ Fullscreen</button>""" if embed else ""),
         }
         page = PAGE
@@ -353,6 +363,8 @@ main,.cred{box-sizing:border-box}
 .rel-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 .rel-card span{display:block;padding:8px 10px;line-height:1.4}
 .rel-card:hover span{color:var(--accent)}
+.same-author{font-size:.9rem;color:var(--text-secondary);margin:.4rem 0 1.2rem}
+.same-author a{color:var(--accent)}
 </style>
 <script type="application/ld+json">@@ld@@</script>
 <script src="/analytics.js"></script></head><body>
@@ -371,6 +383,7 @@ main,.cred{box-sizing:border-box}
 <h2>How to play it</h2><p>@@howto@@</p><p>@@caveat@@</p>
 <h2>Where it sits on this shelf</h2><p>@@compare@@</p>
 <h2>The listing, in short</h2>@@facts@@
+@@author@@
 <div class="cred">Credited to <b>@@creator@@</b>, who hosted this build at <a href="@@url@@" target="_blank" rel="noopener nofollow">@@host@@</a>@@post@@. The game files stay with the author; this page only frames and describes them. Think the credit is wrong or want the listing removed? Use the contact address in the footer.</div>
 <p style="font-size:.9rem;color:var(--text-secondary)">Listing policy: each AI 3D entry is opened and checked by hand before it appears, the creator is named beside it, and no game files are copied — the author keeps the build and the credit.</p>
 </div>

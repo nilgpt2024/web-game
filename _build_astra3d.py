@@ -5,6 +5,7 @@
 所有条目均为「第三方托管 + 外链直达」，不复制游戏文件；封面为作者公开缩略图，标注作者与原帖。
 """
 import json, os, re, subprocess, html, datetime
+from _astra3d_hubcopy import CLUSTERS, FAQ, XCAT
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = "/home/user/Doubao/chats/38442499804403458/astra_games.json"
@@ -145,6 +146,34 @@ FOOTER = open(os.path.join(ROOT, "astra-games.html"), encoding="utf-8").read()
 FOOT = FOOTER[FOOTER.index('<footer class="footer">'):]
 
 
+def render_clusters():
+    out = []
+    for item in CLUSTERS:
+        slug, title, lead, *paras = item
+        body = "\n".join("<p>%s</p>" % p for p in paras)
+        out.append('<h2 id="%s">%s</h2>\n<p>%s</p>\n%s' % (slug, title, lead, body))
+    return "\n".join(out)
+
+
+def render_faq():
+    out = []
+    for anchor, q, a in FAQ:
+        out.append(
+            '<h3 id="%s" style="font-size:1.1rem;margin:1.6rem 0 .5rem">%s</h3>\n<p>%s</p>' % (anchor, q, a)
+        )
+    return '<div class="faq">\n' + "\n".join(out) + "\n</div>"
+
+
+def render_xcat():
+    out = []
+    for href, ico, name, note in XCAT:
+        out.append(
+            '<a class="hub-card xcat" href="%s"><span class="xcat-ico">%s</span>'
+            '<h3>%s</h3><p>%s</p></a>' % (href, ico, html.escape(name), html.escape(note))
+        )
+    return "\n".join(out)
+
+
 def build_hub(games):
     cards = []
     for i, slug in enumerate(PICKS):
@@ -173,6 +202,9 @@ def build_hub(games):
     page = (tpl.replace("@@N@@", str(total))
                .replace("@@ITEMS@@", ld_items)
                .replace("@@CARDS@@", "\n".join(cards))
+               .replace("@@CLUSTERS@@", render_clusters())
+               .replace("@@FAQ@@", render_faq())
+               .replace("@@XCAT@@", render_xcat())
                .replace("@@FOOT@@", FOOT))
     open(os.path.join(ROOT, "astra-3d-games.html"), "w", encoding="utf-8").write(page)
     print("astra-3d-games.html 已生成，卡片数:", total)

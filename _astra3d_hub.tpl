@@ -17,6 +17,14 @@
 .hero3d .kpis b{display:block;font-size:1.5rem;color:var(--accent)}
 .wrap{max-width:820px;margin:0 auto;padding:0 20px}
 .wrap h2{font-size:1.45rem;margin:2.2rem 0 .8rem;font-weight:700}
+.wrap h2[id]{scroll-margin-top:90px}
+.jump{max-width:820px;margin:1.6rem auto 0;padding:0 20px;font-size:.9rem;color:var(--text-secondary)}
+.jump b{margin-right:8px;color:var(--text-primary)}
+.jump a{display:inline-block;margin:4px 10px 4px 0;padding:4px 10px;border-radius:999px;background:rgba(124,108,255,.1);color:var(--accent);text-decoration:none}
+.hub-card.xcat{align-items:center;justify-content:center;min-height:180px;background:var(--bg-elev);border:1px dashed rgba(124,108,255,.45);text-align:center;padding:18px}
+.hub-card.xcat .xcat-ico{font-size:1.8rem;line-height:1}
+.hub-card.xcat h3{font-size:.98rem;margin:10px 0 4px}
+.hub-card.xcat p{font-size:.82rem;color:var(--text-secondary);margin:0}
 .wrap p,.wrap li{color:var(--text-secondary);line-height:1.78;margin-bottom:.9rem}
 .hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;max-width:1240px;margin:26px auto 10px;padding:0 20px}
 .hub-card{display:flex;flex-direction:column;background:var(--bg-card);border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:var(--shadow-ambient);transition:transform .25s ease,box-shadow .25s ease}
@@ -46,16 +54,23 @@
 <h2>How this shelf is curated</h2>
 <p>We start from the public <a href="https://github.com/sqwu/awesome-astra-gemini-games" target="_blank" rel="noopener nofollow">awesome-astra-gemini-games</a> directory and the rpcx.io Astra collection, then test every link by hand. A build only lands here if it opens, if the host allows the page to be viewed outside its own domain, and if it is genuinely 3D rather than a 2.5D illustration with parallax. Dozens of impressive builds did not make it: some chatgpt.site pages ship an <code>X-Frame-Options: SAMEORIGIN</code> header, several hosts block embedding by CSP, and a handful simply return a server error today.</p>
 <p class="note">Credits stay with the creators. Every entry records the author handle, the original post and the hosting domain. If you are the author of a build listed here and want it removed, the contact address in the footer works.</p>
+<nav class="jump"><b>Jump to</b> <a href="#racing">Racing &amp; driving</a> <a href="#combat">Shooters &amp; combat</a> <a href="#open">Open worlds &amp; sandboxes</a> <a href="#horror">Horror &amp; atmosphere</a> <a href="#faq">FAQ</a></nav>
+@@CLUSTERS@@
 <h2>How to get the best out of these games</h2>
 <p>Play them on a desktop or laptop first. Most use WASD or arrow keys plus a mouse, and a few want a gamepad; on a phone you get whatever touch layer the creator added, which is sometimes a shrunken keyboard and nothing more. If a build shows a black screen, reload once — several of them need WebGL 2 and a moment to compile shaders.</p>
 <p>Expect multiplayer rooms to be empty. Titles like Aftershock, Grid Hour and Ring Rush are built for online lobbies, and a new server with three visitors does not fill one. Single-player modes are where the content is. Racing builds are the exception: they ship AI opponents good enough to make a two-lap race worth running.</p>
-<h2>If you want smaller games instead</h2>
-<p>These 3D builds are the heavy end of the collection. The lighter end — instant 2D arcade, puzzle and casual games that open in under a second — lives in the main <a href="./">directory on the home page</a> and in <a href="./astra-games">the GPT-6 Astra 2D catalogue</a>. We keep them on separate pages on purpose: a 14 MB skatepark and a 200 KB stacking game are not the same kind of thing, and mixing them makes both harder to find.</p>
-<h2>What else is worth trying</h2>
-<p>If racing is your thing, start with Formula Racer, FASTLANE and Veloce · Dubai; they cover one-shot sprint, open-world and 100-player online respectively. For action, VECTORFALL and POLAR SHIFT sit next to Duskward's dark-fantasy combat. For atmosphere, Exposure and Slop Hill lean on sound and lighting instead of enemy counts.</p>
+<h2>What each of these builds actually cost to make</h2>
+<p>The creators publish their numbers, and they are the most useful thing on this shelf after the games themselves. <b>Skyrift</b> took 29 minutes. <b>Polar Shift</b> took eleven minutes and six percent of a generation quota. <b>VibeCreAI</b> spent five prompts and three hours on a 1.4 MB city. <b>VECTORFALL</b> reports roughly 30 percent of a five-hour Plus quota for a complete three-wave combat loop. Going the other way, <b>Aegis Ironman</b> needed six hours with Blender in the loop, <b>Great Tomorrow</b> eighteen hours across four tools, and <b>Veloce &middot; Dubai</b> six hours to extrude a real city from map data.</p>
+<p>Read as a set, the numbers say something simple: the difference between a demo and a game is rarely generation time, it is the hours a human spends correcting silhouettes, tuning handling and cutting scope. The 29-minute build and the 18-hour build are not 37 times apart in quality — but they are far apart in what you can do on the second run.</p>
+<h2 id="faq">Questions people ask before playing</h2>
+@@FAQ@@
+<h2>Where to go next on this site</h2>
+<p>The 3D shelf is the heavy end of the collection. If you want something that opens in under a second, the main directory holds instant 2D puzzle, arcade, action and casual games, and <a href="astra-games">the GPT-6 Astra 2D catalogue</a> keeps the 2D AI builds together. Racing fans who like the shelf should also try the driving filter on the home page, and anyone who wants to watch a game play itself can open <a href="game-shots">Game Shots</a>.</p>
 </div>
 <h2 style="max-width:820px;margin:2.4rem auto 0;padding:0 20px;font-size:1.5rem">All @@N@@ builds</h2>
-<section class="hub-grid">@@CARDS@@</section>
+<section class="hub-grid">@@CARDS@@
+@@XCAT@@
+</section>
 </main>
 @@FOOT@@
 </body></html>

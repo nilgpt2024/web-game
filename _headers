@@ -4,3 +4,11 @@
   Cache-Control: public, max-age=120
 /shots/manifest.json
   Cache-Control: public, max-age=3600
+
+# 干净 URL（CF Pages 会把 /shots/play.html 308 到这里，实测这一跳本身要 1-8 秒，且有超时）
+/shots/play
+  Cache-Control: public, max-age=120, s-maxage=600
+/shots/play*
+  Cache-Control: public, max-age=120, s-maxage=600
+/game-shots
+  Cache-Control: public, max-age=120, s-maxage=600

@@ -62,6 +62,9 @@ button{font:inherit;color:inherit}
 .poster-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,5,10,.35),rgba(6,5,10,.72));z-index:1}
 .shot-poster>*:not(.poster-img):not(.poster-veil){position:relative;z-index:2}
 .shot.active .shot-poster{opacity:0;pointer-events:none}
+  .shot.slow .shot-poster{opacity:1;pointer-events:auto}
+  .shot.slow .poster-spinner{display:none}
+  .shot.slow .poster-desc{color:#ffb4a2}
 .poster-icon{font-size:56px;line-height:1;filter:drop-shadow(0 8px 24px rgba(0,0,0,.5))}
 .poster-name{font-size:26px;font-weight:800;letter-spacing:-.02em;max-width:min(560px,90vw)}
 .poster-desc{color:var(--muted);font-size:14px;line-height:1.65;max-width:min(520px,86vw)}
@@ -1294,7 +1297,7 @@ body.chrome-hidden .next-pill{opacity:.35}
     // 否则就会出现“游戏自带按键 + 外面又套一层摇杆”的双重控制。
     if (m.pad) qs.set('pad', '1');
     if (m.tilt) qs.set('tilt', '1');
-    return '/shots/play.html?' + qs.toString();
+    return '/shots/play?' + qs.toString();   // 直接打干净 URL，避免 308 多一跳（实测那一跳 1-8 秒）
   }
   function hueFor(cat){ let h=0; for (let i=0;i<cat.length;i++) h=(h*31+cat.charCodeAt(i))%360; return h; }
   function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -1499,6 +1502,32 @@ body.chrome-hidden .next-pill{opacity:.35}
       evictCard(idx);
     });
   }
+  // ---------- 慢局兜底：外壳页会偶发挂住（边缘回源 3-17 秒甚至超时），
+  // 以前没有任何超时，挂住就是永久 0%。这里 8 秒还没撤掉 loading 就重挂一次，
+  // 再 8 秒仍不行就放弃这一局并明说，绝不让用户对着 0% 干等。
+  var SLOW_MS = 8000;
+  function disarm(frame){ try{ clearTimeout(frame.__slowT) }catch(e){} }
+  function armSlow(el, frame){
+    disarm(frame);
+    var tried = frame.__slowTry || 0;
+    frame.__slowT = setTimeout(function(){
+      if (!el.classList.contains('active')) return;          // 已经滑走，不用管
+      if (!frame.classList.contains('loading')) return;      // 已经起来了
+      if (tried < 1){
+        frame.__slowTry = tried + 1;
+        var u = frame.getAttribute('src') || '';
+        frame.src = u + (u.indexOf('?') >= 0 ? '&' : '?') + 'r=' + (tried + 1);
+        frame.classList.add('loading');
+        armSlow(el, frame);
+        return;
+      }
+      el.classList.add('slow');
+      var d = el.querySelector('.poster-desc');
+      if (d) d.textContent = 'This build is not loading. Tap ↓ Next for another game.';
+      try{ frame.style.opacity = '0' }catch(e){}
+    }, SLOW_MS);
+  }
+
   function markLive(i){
     liveLru = liveLru.filter(function(x){ return x !== i; });
     liveLru.unshift(i);
@@ -1531,9 +1560,11 @@ body.chrome-hidden .next-pill{opacity:.35}
           el.querySelector('.shot-stage').appendChild(frame);
         }
         const fresh = !frame.src || frame.src === 'about:blank';
+        el.classList.remove('slow');
         if (fresh) {
           frame.onload = function(){ kickFrame(frame); };
           frame.src = playUrl(feedList[idx].path) + (el.dataset.land === '1' ? '&o=land' : '');
+          armSlow(el, frame);
         } else {
           // 复用已加载的页面：恢复渲染循环并把焦点交还，不再重放 start，避免重开一局
           try{ frame.contentWindow.postMessage({ type:'resume', source:'game-shots' }, '*'); frame.contentWindow.focus(); }catch(e){}
@@ -1567,6 +1598,7 @@ body.chrome-hidden .next-pill{opacity:.35}
         }
         f.onload = function(){ kickFrame(f); };
         f.src = playUrl(g.path) + '&warm=1';
+        armSlow(el, f);
         warmIdx = k;
         liveLru = [k].concat(liveLru.filter(function(x){ return x !== k; }));
         if (liveLru.length > KEEP) liveLru.length = KEEP;
@@ -1595,7 +1627,7 @@ body.chrome-hidden .next-pill{opacity:.35}
       }
     }catch(e){ ok = false; }
     // 注入在 → 交还给游戏；注入丢失（游戏自刷新/自建全屏手势）→ 收回触摸，父页接管换条
-    if (ok) f.classList.remove('loading');
+    if (ok) { f.classList.remove('loading'); disarm(f); if (el) el.classList.remove('slow'); }
     else if (f.dataset.ready === '1') f.classList.add('loading');
   }, 700);
 
@@ -1949,7 +1981,7 @@ body.chrome-hidden .next-pill{opacity:.35}
       // 加载完成才让 iframe 接管触摸；加载期由父页的整屏手势负责换条
       try{
         var fr = e.source && cards[current] ? frameOf(cards[current]) : null;
-        if (fr && fr.contentWindow === e.source){ fr.classList.remove('loading'); fr.dataset.ready = '1'; }
+        if (fr && fr.contentWindow === e.source){ fr.classList.remove('loading'); fr.dataset.ready = '1'; disarm(fr); }
       }catch(err){}
       rememberSpeed(cleanDir(d.key || ''), d.ms);
     }

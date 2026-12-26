@@ -1069,9 +1069,11 @@ function renderHeroArt() {
 function renderTodayPicks() {
     const grid = document.getElementById('todayGrid');
     if (!grid) return;
-    const picks = seededShuffle(allGames, todaySeed()).slice(0, 8);
+    const picks = seededShuffle(allGames.filter(g => g.preview), todaySeed()).slice(0, 8);
     grid.innerHTML = '';
     picks.forEach((g, i) => grid.appendChild(createGameCard(g, i)));
+    layoutPokiGrid(grid);
+    bindPokiResize();
 }
 
 // 最新上架：按上架日期倒序展示最近收录的 12 款，每批同步自动更新
@@ -1085,7 +1087,11 @@ function renderNewArrivals() {
         return;
     }
     grid.innerHTML = '';
-    dated.slice(0, 12).forEach((g, i) => grid.appendChild(createGameCard(g, i)));
+    const withArt = dated.filter(g => g.preview);
+    const rest = dated.filter(g => !g.preview);
+    withArt.concat(rest).slice(0, 12).forEach((g, i) => grid.appendChild(createGameCard(g, i)));
+    layoutPokiGrid(grid);
+    bindPokiResize();
 }
 
 // 目录"换一批"：打乱当前筛选结果重新渲染，方便探索长尾作品
@@ -1149,6 +1155,9 @@ function renderList(gamesToShow) {
         gamesGrid.appendChild(gameCard);
     });
 
+    layoutPokiGrid(gamesGrid);
+    bindPokiResize();
+
     // 如果还有更多，添加加载更多按钮
     if (gamesToShow.length > PAGE_SIZE) {
         addLoadMoreButton(gamesGrid);
@@ -1197,6 +1206,7 @@ function loadMoreGames() {
         });
 
         const remaining = filteredGames.length - currentPage * PAGE_SIZE;
+        layoutPokiGrid(gamesGrid);
         if (remaining > 0) {
             const label = window.i18n?.t('games.load_more') || '加载更多';
             btn.innerHTML = `<i class="fas fa-plus"></i> ${label} (${remaining})`;
@@ -1207,6 +1217,92 @@ function loadMoreGames() {
 
         isLoading = false;
     }, 100);
+}
+
+
+// ============ Poki 式马赛克排版 ============
+// 目标：网格里既要有 2x2 大块和 2x1 宽块，又不能留空洞。
+// 做法：先算出一个能整除的方案（b 个 2x2、w 个 2x1、其余 1x1，总面积 = 行数 × 列数），
+// 再按「大块优先、行优先找第一个放得下的空位」显式给每张卡指定 grid-row / grid-column。
+function pokiPlan(N, C) {
+    if (!N || !C) return null;
+    for (let rows = Math.ceil(N / C); rows <= Math.ceil(N / C) + 2; rows++) {
+        const extra = rows * C - N;          // 需要被大块多占的格数
+        if (extra < 3) continue;             // 至少能放一个 2x2
+        for (let b = 1; b <= Math.min(3, Math.floor(N / 3)); b++) {
+            if (C % 2 && b > 1) break;       // 奇数列列宽放不下两个并排大块
+            const w = extra - 3 * b;
+            if (w < 0) continue;
+            if (C % 2 && w % 2) continue;
+            if (b + w > N) continue;
+            if (w / 2 > 2) continue;         // 宽块最多 2 个，避免整排都是宽的
+            return { rows, b, w };
+        }
+    }
+    return null;
+}
+
+function layoutPokiGrid(grid) {
+    if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll('.game-card'));
+    const N = cards.length;
+    cards.forEach(c => {
+        c.style.gridRow = '';
+        c.style.gridColumn = '';
+        c.classList.remove('is-2x2', 'is-2x1');
+    });
+    if (N < 5) return;
+    const cols = (getComputedStyle(grid).gridTemplateColumns || '').split(' ').filter(Boolean).length;
+    const plan = pokiPlan(N, cols);
+    if (!plan) return;
+    const occ = Array.from({ length: plan.rows }, () => new Array(cols).fill(false));
+    const canPlace = (r, c, w, h) => {
+        if (r + h > plan.rows || c + w > cols) return false;
+        for (let dr = 0; dr < h; dr++) for (let dc = 0; dc < w; dc++) if (occ[r + dr][c + dc]) return false;
+        return true;
+    };
+    const mark = (r, c, w, h, card) => {
+        for (let dr = 0; dr < h; dr++) for (let dc = 0; dc < w; dc++) occ[r + dr][c + dc] = true;
+        card.style.gridRow = `${r + 1} / span ${h}`;
+        card.style.gridColumn = `${c + 1} / span ${w}`;
+        if (w === 2 && h === 2) card.classList.add('is-2x2');
+        else if (w === 2) card.classList.add('is-2x1');
+    };
+    let idx = 0;
+    // 先放大块（2x2 → 2x1），每次找第一个放得下的空位
+    const bigShapes = [];
+    for (let i = 0; i < plan.b; i++) bigShapes.push([2, 2]);
+    for (let i = 0; i < plan.w; i++) bigShapes.push([2, 1]);
+    for (const [w, h] of bigShapes) {
+        let placed = false;
+        for (let r = 0; r < plan.rows && !placed; r++) {
+            for (let c = 0; c < cols && !placed; c++) {
+                if (!occ[r][c] && canPlace(r, c, w, h)) {
+                    mark(r, c, w, h, cards[idx++]);
+                    placed = true;
+                }
+            }
+        }
+    }
+    // 剩余卡片按 1x1 填满
+    for (let r = 0; r < plan.rows && idx < N; r++) {
+        for (let c = 0; c < cols && idx < N; c++) {
+            if (!occ[r][c]) mark(r, c, 1, 1, cards[idx++]);
+        }
+    }
+}
+
+let pokiResizeBound = false;
+function bindPokiResize() {
+    if (pokiResizeBound) return;
+    pokiResizeBound = true;
+    let t = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(t);
+        t = setTimeout(() => {
+            document.querySelectorAll('.poki-grid').forEach(g => layoutPokiGrid(g));
+        }, 220);
+    });
 }
 
 function createGameCard(game, index) {
@@ -1247,7 +1343,10 @@ function createGameCard(game, index) {
     } else {
         const hue = hashHue(game.name);
         const initials = (localizedName || game.name).slice(0, 2).toUpperCase();
-        coverInner = `<div class="cover-fallback" style="background:linear-gradient(135deg,hsl(${hue},45%,20%),hsl(${hue + 40},45%,10%))"><span class="grid-veil"></span><span class="initials">${initials}</span></div>`;
+        const glyph = game.icon
+            ? `<span class="tile-emoji" aria-hidden="true">${game.icon}</span>`
+            : `<span class="initials">${initials}</span>`;
+        coverInner = `<div class="cover-fallback" style="background:radial-gradient(120% 100% at 30% 20%,hsl(${hue},42%,26%) 0%,hsl(${hue + 28},38%,11%) 60%,#0b0910 100%)"><span class="grid-veil"></span>${glyph}</div>`;
     }
 
     card.innerHTML = `

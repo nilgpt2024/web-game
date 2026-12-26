@@ -549,3 +549,70 @@ section[id]{scroll-margin-top:96px}
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
   html{scroll-behavior:auto}
 }
+
+/* ============ Poki 式马赛克货架（2026-12-26） ============ */
+.poki-grid{
+  display:grid;grid-auto-flow:dense;gap:12px;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-auto-rows:150px;
+  align-items:stretch;
+}
+@media (min-width:640px){.poki-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:168px;gap:14px}}
+@media (min-width:1024px){.poki-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:194px;gap:16px}}
+@media (min-width:1400px){.poki-grid{grid-auto-rows:214px}}
+.poki-grid .game-card{height:100%;border-radius:16px;animation:cardIn .7s var(--ease-soft) backwards}
+.poki-grid .game-card.is-2x2{grid-column:span 2;grid-row:span 2}
+.poki-grid .game-card.is-2x1{grid-column:span 2}
+.poki-grid .card-cover{aspect-ratio:auto;height:100%;border-radius:16px}
+.poki-grid .card-body{display:none}
+.poki-grid .game-sub{display:none}
+.poki-grid .cover-shade{height:72%;background:linear-gradient(to bottom,rgba(10,8,12,0) 0%,rgba(10,8,12,.45) 42%,rgba(10,8,12,.92) 100%)}
+.poki-grid .cover-meta{bottom:11px;left:12px;right:12px}
+.poki-grid .game-name{font-size:13px;font-weight:700;line-height:1.25;letter-spacing:-.1px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.poki-grid .is-2x2 .game-name{font-size:21px;font-weight:800}
+.poki-grid .is-2x1 .game-name{font-size:16px}
+.poki-grid .card-cat{top:9px;left:9px;font-size:9.5px;padding:3px 7px;border-radius:8px;background:rgba(0,0,0,.6)}
+.poki-grid .card-tags{top:9px;right:9px;gap:4px}
+.poki-grid .game-tag{font-size:9px;padding:2px 6px}
+.poki-grid .play-btn{
+  opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;
+  left:12px;bottom:12px;padding:8px 13px;min-height:34px;font-size:12.5px;
+}
+.poki-grid .game-card:hover .play-btn,.poki-grid .game-card:focus-visible .play-btn{opacity:1;transform:none}
+
+/* 「查看更多」行头条 */
+.shelf-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 18px}
+.shelf-head .shelf-title{font-size:clamp(19px,2.2vw,26px);font-weight:800;letter-spacing:-.02em;margin:0}
+.shelf-head .shelf-sub{margin:6px 0 0;font-size:14px;color:var(--palette-text-secondary)}
+.shelf-more{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;
+  border-radius:99px;padding:9px 16px;font-size:13px;font-weight:600;
+  color:var(--palette-text-primary);text-decoration:none;
+  background:rgba(255,255,255,.06);border:1px solid var(--palette-border);
+  transition:background-color .2s,transform .15s;
+}
+.shelf-more:hover{background:rgba(255,255,255,.12);transform:translateX(2px)}
+
+/* 分类入口卡（Poki 白色分类卡形态） */
+.poki-cats{padding-block:8px 24px}
+.poki-cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+@media (min-width:768px){.poki-cat-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media (min-width:1024px){.poki-cat-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.poki-cat-card{
+  display:flex;flex-direction:column;gap:10px;
+  aspect-ratio:1/1;padding:16px;border-radius:18px;
+  background:linear-gradient(160deg,#221c3a 0%,#141120 62%,#0f0d16 100%);
+  border:1px solid var(--palette-border);
+  color:var(--palette-text-primary);text-decoration:none;
+  box-shadow:var(--shadow-card);
+  transition:transform .25s var(--ease-soft),box-shadow .25s,border-color .25s;
+}
+.poki-cat-card:hover{transform:translateY(-4px);border-color:var(--palette-border-strong);box-shadow:0 16px 38px rgba(0,0,0,.45)}
+.poki-cat-ico{font-size:26px;line-height:1}
+.poki-cat-name{margin-top:auto;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.poki-cat-meta{font-size:11.5px;color:var(--palette-text-tertiary);font-weight:600}
+.poki-cat-card.is-hot{background:linear-gradient(160deg,#3b1d4d 0%,#1a1024 70%)}
+.poki-grid .cover-fallback .tile-emoji{
+  font-size:clamp(30px,4.4vw,46px);line-height:1;
+  filter:drop-shadow(0 6px 18px rgba(0,0,0,.45));opacity:.92;
+}
